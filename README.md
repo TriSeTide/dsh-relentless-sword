@@ -7,7 +7,7 @@ gates custom-preset static tools, mounts managed extension suites, and renders
 the tool panel, the tool-editing-mode capsule, and the two model-facing session
 tool controls.
 
-Its contract lives in [`docs/relentless-sword.zh.md`](../docs/relentless-sword.zh.md).
+Its contract lives in [`docs/relentless-sword.zh.md`](https://github.com/TriSeTide/Elysium-Harness/blob/master/docs/plugins/relentless-sword.zh.md).
 Context events are owned by `@elysium/daybreak-sentinel`, not by this plugin:
 subscriptions, durable queues, batched injection, and the injection log belong
 there.

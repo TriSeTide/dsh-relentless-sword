@@ -107,5 +107,13 @@
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
-  }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TriSeTide/dsh-relentless-sword.git"
+  },
+  "homepage": "https://github.com/TriSeTide/dsh-relentless-sword#readme"
 }
