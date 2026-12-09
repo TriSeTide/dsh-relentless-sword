@@ -1,0 +1,13 @@
+# This plugin is published as a standalone package. It is its own
+# single-package workspace; every @deepseek-ai/* dependency comes from npm at a
+# pinned version instead of a workspace link.
+packages:
+  - .
+
+nodeLinker: hoisted
+# Published @deepseek-ai/* packages declare their runtime graph as peers; the
+# standalone install resolves that closure from npm automatically.
+autoInstallPeers: true
+
+# Nothing here ships a native or install-script payload.
+onlyBuiltDependencies: []
