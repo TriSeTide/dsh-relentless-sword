@@ -1,4 +1,4 @@
-# relentless-sword
+# relentless-sword · Relentless-Sword
 
 **A session tool face plugin for DSH.**
 

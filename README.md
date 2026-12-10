@@ -1,4 +1,4 @@
-# relentless-sword
+# relentless-sword · 无烬之剑
 
 **面向 DSH 的会话工具面（session tool face）插件。**
 
