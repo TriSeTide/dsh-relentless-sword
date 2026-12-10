@@ -1,4 +1,4 @@
-# @trisetide/relentless-sword
+# relentless-sword
 
 **A session tool face plugin for DSH.**
 
