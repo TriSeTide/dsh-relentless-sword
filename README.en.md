@@ -1,12 +1,12 @@
 # relentless-sword · Relentless-Sword
 
-**A session tool face plugin for DSH.**
+> **A session tool face plugin for DSH**: control tool visibility per session, lock preset tools, and reuse tool groups.
 
-[中文 README →](./README.md)
+## What this plugin is
 
 This plugin makes "which tools the model can see and call in a session" controllable, auditable, and per-session: it takes over per-session switches for global tools, locks the static tools of official presets, gates the static tools of custom presets, mounts optional tool packages per session, and adds two session views (「Tools」 and 「Preset」) plus a 「Tool editing mode」 capsule. You can give different sessions different tool sets on one DSH instance without changing global configuration.
 
-## Purpose
+## Use cases
 
 - **Trim tools per session**: global tools start on; switch categories off inside one session, affecting only that session.
 - **Protect preset contracts**: the static tools of official presets (`standard` / `minimal` / `ptc` / `cordis`) are locked read-only, so they cannot be switched off by mistake.
@@ -75,7 +75,7 @@ dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
 **From npm:**
 
 ```sh
-dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.2
+dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.3
 ```
 
 **Local development (link a directory):**
@@ -145,6 +145,10 @@ pnpm run bundle
 - `bundle`: `tsdown` emits the browser half `lib/client.js` using the DSH client bundle preset vendored under `build/`.
 - `test`: unit tests mount the real DSH tool registry and Agent scope through the AgentLoop testkit.
 
----
+## 中文
 
 [中文 README →](./README.md)
+
+## License
+
+MIT

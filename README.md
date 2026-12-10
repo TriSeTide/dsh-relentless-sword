@@ -1,8 +1,8 @@
 # relentless-sword · 无烬之剑
 
-**面向 DSH 的会话工具面（session tool face）插件。**
+> **面向 DSH 的会话工具面插件**：按会话控制工具可见性、锁定预设工具并复用工具组。
 
-[English README →](./README.en.md)
+## 这个插件是什么
 
 这个插件把「一个会话里模型能看到、能调用哪些工具」变成可控、可审计、按会话生效的能力：它接管全局工具的会话级开关，锁定官方预设的静态工具，门控自定义预设的静态工具，按需为会话挂载可选工具包，并在会话内提供「工具」「预设」两个视图与一枚「工具编辑模式」胶囊。你可以在一台 DSH 实例上为不同会话配置不同工具集，而不改动全局配置。
 
@@ -75,7 +75,7 @@ dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
 **从 npm 安装：**
 
 ```sh
-dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.2
+dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.3
 ```
 
 **开发态本地安装（引用本地目录）：**
@@ -145,6 +145,10 @@ pnpm run bundle
 - `bundle`：`tsdown` 产出浏览器半 `lib/client.js`（使用随包 vendored 的 DSH client bundle preset，位于 `build/`）。
 - `test`：单元测试通过 AgentLoop testkit 挂载真实 DSH 工具注册表与会话作用域。
 
----
+## English
 
 [English README →](./README.en.md)
+
+## License
+
+MIT
