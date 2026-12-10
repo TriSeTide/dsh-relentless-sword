@@ -1,20 +1,56 @@
 # @elysium/relentless-sword
 
-**Elysium/Relentless-Sword — the session tool face plugin for ElyH.**
+**A session tool face plugin for DSH.**
 
 [中文 README →](./README.md)
 
-> **Suite note**: This plugin is part of the [Elysium-Harness](https://github.com/TriSeTide/Elysium-Harness) (ElyH) suite. It works best in the parent repository [TriSeTide/Elysium-Harness](https://github.com/TriSeTide/Elysium-Harness) together with the full set of ElyH plugins.
+This plugin makes "which tools the model can see and call in a session" controllable, auditable, and per-session: it takes over per-session switches for global tools, locks the static tools of official presets, gates the static tools of custom presets, mounts optional tool packages per session, and adds two session views (「Tools」 and 「Preset」) plus a 「Tool editing mode」 capsule. You can give different sessions different tool sets on one DSH instance without changing global configuration.
 
-## Overview
+## Purpose
 
-Relentless-Sword owns one question inside a session: which tools the model can see and call. It collects scattered tool control into a single surface:
+- **Trim tools per session**: global tools start on; switch categories off inside one session, affecting only that session.
+- **Protect preset contracts**: the static tools of official presets (`standard` / `minimal` / `ptc` / `cordis`) are locked read-only, so they cannot be switched off by mistake.
+- **Enable optional tools per session**: custom-preset static tools and optional tool packages (files, search, terminal, background jobs, plugin market/manager) are gated per session and fail closed.
+- **Who it is for**: users who need per-session tool sets on one DSH instance, and plugin/integration developers who need a controllable, auditable tool face for the model.
+- **Typical standalone scenarios**: turn off write/terminal tools for a "read-only review" session; turn on file, terminal, and background-job tools for a "coding" session; save a common combination as a tool group and apply it in other sessions; choose the tool editing mode before a session is created.
 
-- **One tool face**: locks the static tools of official presets (standard / minimal / ptc / cordis), gates custom-preset static tools, and mounts managed tool suites without duplicate registrations.
-- **Two session views**: a 「Tools」 view and a 「Preset」 view, plus a header capsule for tool editing mode.
-- **Stable declarations, step-gated**: closed tools stay visible in the schema but fail closed with `UNKNOWN_TOOL` when called, never silently executing.
-- **No global switch**: the session tool face is the only place that changes tool visibility.
-- **Clear boundary**: context events, subscriptions, queues, and the injection log belong to `@elysium/daybreak-sentinel`, not to this plugin.
+## Advantages
+
+- **Session isolation**: switch state is recorded per `sessionId` (`enabledTools` / `disabledTools`); one session's change does not affect others.
+- **Fail closed, never silent bypass**: a closed or not-enabled tool keeps its stable declaration but returns `UNKNOWN_TOOL` when called, rather than silently routing elsewhere.
+- **Atomic, serialized persistence**: the whole state document is written via a temp file plus a single rename and serialized, so readers never see a half-written file (see `src/state.ts`).
+- **One control surface**: there is no "global/preset injection" switch; the session tool face is the only place that changes tool visibility, so switches cannot fight each other.
+- **No credentials, no outbound network**: reads and stores no credentials, API keys, or tokens, makes no outbound calls, and keeps state only in the local `stateDir`.
+
+## Features
+
+### Tool face and visibility control
+
+| Tool source | Behavior |
+|---|---|
+| Official preset static tools | Locked read-only, cannot be switched off; an attempt returns `TOOL_STATIC_LOCKED`. |
+| Custom preset static tools | Gated through `tools/pre-execute`; when not enabled the schema stays visible but execution returns `UNKNOWN_TOOL`. |
+| Global tools | A per-session deny mask is installed via `tools.restrict()`; switching one off affects this session only. |
+| Optional tool packages | Mounted per session with stable declarations; not enabled also fails closed. |
+
+### In-session UI
+
+- **Tools view**: lists global tools by category (「DSH base tools」 / 「Other global tools」); a static card shows the preset's static tools (read-only, with source preset, cannot be switched off); category-wide bulk selection, draft edits then save; 「Tool group presets」 can be created / applied / deleted.
+- **Preset view**: read-only current preset static tools, the system prompt, and a prompt-file preview.
+- **Tool editing mode capsule**: on the session header utilities and the new-session Hero, toggling tool editing for this session.
+
+### Model-facing session tools
+
+| Tool | Purpose |
+|---|---|
+| `session_tools_list` | Read the session's tool page (same source as the Tools view; reports `updatableToolIds`). |
+| `session_tools_update` | Apply a batch of `{ toolId, enabled }`, or toggle `editingMode`. Preset static rows, official-preset shadowed rows, failed registrations, and the two tools themselves are never editable. |
+
+Both are ordinary global registrations with a step gate: visible and callable only while the session has tool editing mode on and the human enabled them on that session's tool page; otherwise the schema is absent and a direct call returns `UNKNOWN_TOOL`.
+
+### Optional tool packages
+
+Mounted per session as standard DSH tool packages: `tool-fs` (read / write / edit / read image), `tool-fs-search` (glob / grep), `tool-bash`, `tool-pwsh`, `tool-jobs` (background jobs), `plugin-market`, `plugin-manager`.
 
 ## Requirements
 
@@ -78,26 +114,6 @@ The bundle row id is `elysia-relentless-sword`; it mounts both the Host service 
 
 **Prerequisite**: tool editing mode must be on. While it is off, the 「Tools」 and 「Preset」 tabs are hidden and the model-facing session tools are not exposed.
 
-**Tools view**
-
-- Global tools by category: 「DSH base tools」 and 「Other global tools」.
-- A static card lists the preset's static tools (read-only, with source preset, cannot be switched off).
-- Category-wide bulk selection, draft edits, then save; changes affect only the current session.
-- **Tool group presets**: save the current selection as a named group and apply it in other sessions (create / apply / delete).
-
-**Preset view**
-
-- Read-only: the current preset's static tools, the system prompt, and a prompt-file preview.
-
-**Model-facing tools (ordinary global registrations, step-gated)**
-
-| Tool | Purpose |
-|---|---|
-| `session_tools_list` | Read the session's tool page (same source as the Tools view; reports `updatableToolIds`). |
-| `session_tools_update` | Apply a batch of `{ toolId, enabled }`, or toggle `editingMode`. Preset static rows, official-preset shadowed rows, failed registrations, and the two tools themselves are never editable. |
-
-Both are visible and callable only while the session has tool editing mode on and the human enabled the tool on that session's page; otherwise the schema is absent and a direct call fails as `UNKNOWN_TOOL`.
-
 **Typical flow**
 
 1. Turn on tool editing mode in the session header.
@@ -105,7 +121,7 @@ Both are visible and callable only while the session has tool editing mode on an
 3. To reuse a selection, create a tool group and apply it in another session.
 4. Open the Preset view to check the current preset's system prompt read-only.
 
-> Context views such as 「Events」 and 「Log」 belong to `@elysium/daybreak-sentinel`; they are registered independently and are not affected by this plugin's mode switch.
+> Scope: this plugin only owns the tool face; context events, subscriptions, queues, and the injection log are outside its scope.
 
 ## Data and permissions
 
