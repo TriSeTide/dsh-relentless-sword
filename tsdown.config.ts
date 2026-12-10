@@ -5,4 +5,4 @@ import { clientBundle } from './build/packages/client/tsdown.client.ts'
 // The preset and its dependencies live under ./build so `pnpm run bundle`
 // works in this standalone checkout with no reference to the vendored harness.
 export default clientBundle(import.meta.dirname, [])({})
-  .filter(config => config.name === '@elysium/relentless-sword/client')
+  .filter(config => config.name === '@trisetide/relentless-sword/client')

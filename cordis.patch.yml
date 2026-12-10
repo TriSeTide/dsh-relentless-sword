@@ -6,12 +6,12 @@
 # global/preset switch.
 #
 # Context subscriptions, queues, injection logs, and health live elsewhere:
-# context events are owned by @elysium/daybreak-sentinel.
+# context events are owned by @trisetide/daybreak-sentinel.
 #
 # `stateDir` holds the per-session tool face and the shared tool-group preset
 # library.
 - insert:
     - id: elysia-relentless-sword
-      name: '@elysium/relentless-sword'
+      name: '@trisetide/relentless-sword'
       config:
         stateDir: !!js dshHomePath('relentless-sword')

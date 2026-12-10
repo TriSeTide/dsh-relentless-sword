@@ -3,7 +3,7 @@
  * Only these sessions lock their preset tools; custom presets may override the
  * same ids through RelentlessSword's session tools.
  *
- * @module @elysium/relentless-sword/presets
+ * @module @trisetide/relentless-sword/presets
  */
 
 /** Stable ids of the harness-provided agent presets. */

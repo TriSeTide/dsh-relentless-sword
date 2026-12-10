@@ -4,7 +4,7 @@
  * The Remote layer prefixes each code with `relentlessSword/`, so a browser half can
  * tell a stale render (a locked static tool) from a real failure.
  *
- * @module @elysium/relentless-sword/errors
+ * @module @trisetide/relentless-sword/errors
  */
 
 /** Every refusal the Host answers with a stable code. */

@@ -4,7 +4,7 @@
  * model-facing update may touch, so the editable set can never drift from the
  * switches a human sees.
  *
- * @module @elysium/relentless-sword/tool-face
+ * @module @trisetide/relentless-sword/tool-face
  */
 import type { ToolEntry } from './types.ts';
 /** The two lists the tool page renders, after preset shadowing. */

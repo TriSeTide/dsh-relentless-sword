@@ -1,9 +1,9 @@
 /**
  * Browser half: two native Conversation views named 工具 and 预设. Each renders
  * the session's tool face; there is no intermediate 能力 page and no drawer.
- * Context subscriptions and the injection log live in `@elysium/daybreak-sentinel`.
+ * Context subscriptions and the injection log live in `@trisetide/daybreak-sentinel`.
  *
- * @module @elysium/relentless-sword/client
+ * @module @trisetide/relentless-sword/client
  */
 
 import type { Context } from '@deepseek-ai/cordis'

@@ -2,7 +2,7 @@
  * Localized copy for the Host's refusal codes. A code the panel does not know
  * falls back to the Host message, so a newer Host still explains itself.
  *
- * @module @elysium/relentless-sword/client/errors
+ * @module @trisetide/relentless-sword/client/errors
  */
 
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots'

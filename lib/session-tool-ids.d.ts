@@ -3,7 +3,7 @@
  * controls. Ids are code, names are UI metadata; neither is persisted in the
  * state document.
  *
- * @module @elysium/relentless-sword/session-tool-ids
+ * @module @trisetide/relentless-sword/session-tool-ids
  */
 /** Model-facing name of the session tool viewer. */
 export declare const SESSION_TOOLS_LIST_TOOL = "session_tools_list";

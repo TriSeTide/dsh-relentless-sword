@@ -3,7 +3,7 @@
  * name; an id this build does not know renders verbatim, because it is Host
  * data the panel must not hide.
  *
- * @module @elysium/relentless-sword/client/labels
+ * @module @trisetide/relentless-sword/client/labels
  */
 
 import type { Translate } from '@deepseek-ai/dsh-client-ui-slots'

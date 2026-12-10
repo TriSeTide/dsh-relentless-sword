@@ -2,7 +2,7 @@
  * Copy dictionary for the session-scoped tool panel. Simplified Chinese is the
  * key source of truth; English is checked against it.
  *
- * @module @elysium/relentless-sword/client/locales
+ * @module @trisetide/relentless-sword/client/locales
  */
 
 /** Dictionary namespace this plugin owns. */

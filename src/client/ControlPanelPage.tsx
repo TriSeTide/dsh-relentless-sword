@@ -5,7 +5,7 @@
  * The session whose Conversation view renders it is the only scope, so no
  * selection state survives a refresh and every write targets that session.
  *
- * @module @elysium/relentless-sword/client/ControlPanelPage
+ * @module @trisetide/relentless-sword/client/ControlPanelPage
  */
 import { useEffect, useState, type ReactNode } from 'react'
 import type { InjectFace, PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'

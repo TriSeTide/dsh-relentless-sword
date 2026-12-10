@@ -8,7 +8,7 @@
  * with the real `tools.restrict()` API. Preset-owned static tools stay visible
  * and locked; the panel never writes them.
  *
- * @module @elysium/relentless-sword/service
+ * @module @trisetide/relentless-sword/service
  */
 
 import type { Context } from '@deepseek-ai/cordis'

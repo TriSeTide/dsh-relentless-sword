@@ -10,7 +10,7 @@
  * context bus (per-session `contexts`/`events`, top-level `queues`) are ignored
  * on read and dropped on the next write; they are not migrated.
  *
- * @module @elysium/relentless-sword/state
+ * @module @trisetide/relentless-sword/state
  */
 import type { SessionStateRecord, SessionToolChange, ToolPresetEntry } from './types.ts';
 /** File name of the panel document inside the configured state directory. */

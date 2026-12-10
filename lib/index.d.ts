@@ -8,7 +8,7 @@
  * the calling session's explicit enablement; the plugin has no global/preset
  * switch and does not depend on a capability core.
  *
- * @module @elysium/relentless-sword
+ * @module @trisetide/relentless-sword
  */
 import type { Context } from '@deepseek-ai/cordis';
 import z from '@deepseek-ai/schemastery';

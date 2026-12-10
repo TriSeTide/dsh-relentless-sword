@@ -7,7 +7,7 @@
  * the Host answers `list` for that session only. A malformed Host payload
  * becomes a clear error state instead of a render crash.
  *
- * @module @elysium/relentless-sword/client/api
+ * @module @trisetide/relentless-sword/client/api
  */
 
 import type { ClientConnectionRpc } from '@deepseek-ai/dsh-client-connection/client'

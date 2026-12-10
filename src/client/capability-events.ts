@@ -7,7 +7,7 @@
  * covers two open browser tabs/windows. The Host remains the source of truth
  * and emits `relentless-sword/change` for server-side consumers.
  *
- * @module @elysium/relentless-sword/client/capability-events
+ * @module @trisetide/relentless-sword/client/capability-events
  */
 
 /** Browser event dispatched after a capability switch changes the Host state. */

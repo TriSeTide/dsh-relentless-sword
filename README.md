@@ -1,4 +1,4 @@
-# @elysium/relentless-sword
+# @trisetide/relentless-sword
 
 **面向 DSH 的会话工具面（session tool face）插件。**
 
@@ -75,7 +75,7 @@ dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
 **从 npm 安装：**
 
 ```sh
-dsh plugin --profile <profile> add @elysium/relentless-sword@0.1.0
+dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.0
 ```
 
 **开发态本地安装（引用本地目录）：**
@@ -93,7 +93,7 @@ dsh plugin --profile <profile> add link:/absolute/path/to/relentless-sword
 ```yaml
 - insert:
     - id: elysia-relentless-sword
-      name: '@elysium/relentless-sword'
+      name: '@trisetide/relentless-sword'
       config:
         stateDir: !!js dshHomePath('relentless-sword')
 ```

@@ -4,7 +4,7 @@
  * The Remote layer prefixes each code with `relentlessSword/`, so a browser half can
  * tell a stale render (a locked static tool) from a real failure.
  *
- * @module @elysium/relentless-sword/errors
+ * @module @trisetide/relentless-sword/errors
  */
 /** Every refusal the Host answers with a stable code. */
 export type RelentlessSwordErrorCode = 'TOOL_UNKNOWN' | 'TOOL_STATIC_LOCKED' | 'TOOL_NOT_EDITABLE' | 'TOOL_CHANGE_INVALID' | 'MODE_REQUIRED' | 'SESSION_NOT_FOUND' | 'STATE_INVALID' | 'STATE_WRITE_FAILED';

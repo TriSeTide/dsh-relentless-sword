@@ -9,7 +9,7 @@
  * neither schema nor dispatch. Registration itself is a load-time contribution;
  * the Host state remains the only owner of enablement.
  *
- * @module @elysium/relentless-sword/session-tools
+ * @module @trisetide/relentless-sword/session-tools
  */
 import type { Context } from '@deepseek-ai/cordis';
 import { HarnessError } from '@deepseek-ai/dsh-llm';

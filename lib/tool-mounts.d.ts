@@ -8,7 +8,7 @@
  * still callable and fails through the live pre-execute guard as
  * `UNKNOWN_TOOL` instead of being silently routed to another tool.
  *
- * @module @elysium/relentless-sword/tool-mounts
+ * @module @trisetide/relentless-sword/tool-mounts
  */
 import type { Agent } from '@deepseek-ai/dsh-agent';
 /** One tool id offered by a managed suite. */

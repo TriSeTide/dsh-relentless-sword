@@ -3,7 +3,7 @@
  * universe; the panel groups it by what each tool is for so a long list stays
  * navigable. Order is stable and each category is independently collapsible.
  *
- * @module @elysium/relentless-sword/client/categories
+ * @module @trisetide/relentless-sword/client/categories
  */
 
 import type { ToolEntry } from './types.ts'

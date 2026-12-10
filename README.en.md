@@ -1,4 +1,4 @@
-# @elysium/relentless-sword
+# @trisetide/relentless-sword
 
 **A session tool face plugin for DSH.**
 
@@ -75,7 +75,7 @@ dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
 **From npm:**
 
 ```sh
-dsh plugin --profile <profile> add @elysium/relentless-sword@0.1.0
+dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.0
 ```
 
 **Local development (link a directory):**
@@ -93,7 +93,7 @@ The plugin has exactly one option, supplied by its bundle row in `cordis.patch.y
 ```yaml
 - insert:
     - id: elysia-relentless-sword
-      name: '@elysium/relentless-sword'
+      name: '@trisetide/relentless-sword'
       config:
         stateDir: !!js dshHomePath('relentless-sword')
 ```

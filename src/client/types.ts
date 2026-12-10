@@ -3,7 +3,7 @@
  * same declarations the Host composes, so a field rename cannot drift between
  * the two programs.
  *
- * @module @elysium/relentless-sword/client/types
+ * @module @trisetide/relentless-sword/client/types
  */
 
 export type {
