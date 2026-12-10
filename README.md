@@ -4,6 +4,8 @@
 
 [English README →](./README.en.md)
 
+> **套件说明**：本插件是 [Elysium-Harness](https://github.com/TriSeTide/Elysium-Harness)（ElyH）套件的一部分；在父仓库 [TriSeTide/Elysium-Harness](https://github.com/TriSeTide/Elysium-Harness) 中配合整套 ElyH 插件使用效果最佳。
+
 ## 简介
 
 Relentless-Sword 负责一个会话里“模型能看到、能调用哪些工具”这一件事，把分散的工具控制收拢到唯一入口：

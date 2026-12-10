@@ -4,6 +4,8 @@
 
 [中文 README →](./README.md)
 
+> **Suite note**: This plugin is part of the [Elysium-Harness](https://github.com/TriSeTide/Elysium-Harness) (ElyH) suite. It works best in the parent repository [TriSeTide/Elysium-Harness](https://github.com/TriSeTide/Elysium-Harness) together with the full set of ElyH plugins.
+
 ## Overview
 
 Relentless-Sword owns one question inside a session: which tools the model can see and call. It collects scattered tool control into a single surface:
