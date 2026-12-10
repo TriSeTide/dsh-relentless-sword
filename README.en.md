@@ -66,16 +66,16 @@ This is a Cordis plugin mounted through the single bundle row declared by `dsh.b
 
 Pick a target profile (`<profile>` below).
 
-**From npm (once published):**
-
-```sh
-dsh plugin --profile <profile> add @elysium/relentless-sword@0.1.0
-```
-
 **From GitHub:**
 
 ```sh
 dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
+```
+
+**From npm:**
+
+```sh
+dsh plugin --profile <profile> add @elysium/relentless-sword@0.1.0
 ```
 
 **Local development (link a directory):**

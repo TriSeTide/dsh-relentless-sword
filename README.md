@@ -66,16 +66,16 @@
 
 先选好目标 profile（下文的 `<profile>`）。
 
-**从 npm 安装（发布后）：**
-
-```sh
-dsh plugin --profile <profile> add @elysium/relentless-sword@0.1.0
-```
-
 **从 GitHub 安装：**
 
 ```sh
 dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
+```
+
+**从 npm 安装：**
+
+```sh
+dsh plugin --profile <profile> add @elysium/relentless-sword@0.1.0
 ```
 
 **开发态本地安装（引用本地目录）：**
