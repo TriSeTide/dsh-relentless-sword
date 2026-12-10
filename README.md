@@ -75,7 +75,7 @@ dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
 **从 npm 安装：**
 
 ```sh
-dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.0
+dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.1
 ```
 
 **开发态本地安装（引用本地目录）：**
