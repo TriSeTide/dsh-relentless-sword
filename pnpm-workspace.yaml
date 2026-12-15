@@ -11,3 +11,6 @@ autoInstallPeers: true
 
 # Nothing here ships a native or install-script payload.
 onlyBuiltDependencies: []
+
+allowBuilds:
+  '@deepseek-ai/dsh-subprocess-local': true

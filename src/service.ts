@@ -879,9 +879,9 @@ export class RelentlessSword extends TypertRemoteService {
     }
   }
 
-  /** Every globally registered tool definition, keyed by name. */
+  /** Every entry the unscoped tool root exposes, keyed by name. */
   private globalDefinitions(): ReadonlyMap<string, { readonly name: string; readonly description: string }> {
-    return new Map(this.ctx.tools.definitions().map(definition => [definition.name, definition]))
+    return new Map(this.ctx.tools.getAll().map(definition => [definition.name, definition]))
   }
 
   /**
@@ -893,7 +893,7 @@ export class RelentlessSword extends TypertRemoteService {
     if (key === undefined) return this.globalDefinitions()
     const all = new Map<string, { readonly name: string; readonly description: string }>()
     for (const scopeKey of scopeChainOf(key)) {
-      for (const definition of this.ctx.tools.definitions(scopeKey)) all.set(definition.name, definition)
+      for (const definition of this.ctx.tools.getAll(scopeKey)) all.set(definition.name, definition)
     }
     return all
   }

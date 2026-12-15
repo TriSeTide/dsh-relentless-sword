@@ -4,8 +4,8 @@
  * talks to the `relentlessSword` Remote namespace served here.
  *
  * The plugin registers two model-facing session tool controls. Both are
- * ordinary global tools whose step-time activation depends on 工具编辑模式 and
- * the calling session's explicit enablement; the plugin has no global/preset
+ * ordinary global tools whose per-Agent availability depends on 工具编辑模式
+ * and the calling session's explicit enablement; the plugin has no global/preset
  * switch and does not depend on a capability core.
  *
  * @module @trisetide/relentless-sword

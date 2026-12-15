@@ -3,11 +3,12 @@
  * 工具 page actually renders, and one batch update limited to the switchable
  * rows a human can operate there.
  *
- * Both tools are ordinary global registrations with a step-time activation
- * condition. They are visible only while the calling session's 工具编辑模式 is
- * on and the session has explicitly enabled the tool; a mode-off session sees
- * neither schema nor dispatch. Registration itself is a load-time contribution;
- * the Host state remains the only owner of enablement.
+ * Both tools are ordinary global registrations whose per-Agent availability is
+ * set on an AgentToolRegistry included in `ctx.tools`. They are visible only
+ * while the calling session's 工具编辑模式 is on and the session has explicitly
+ * enabled the tool; a mode-off session sees neither schema nor dispatch.
+ * Registration itself is a load-time contribution; the Host state remains the
+ * only owner of enablement.
  *
  * @module @trisetide/relentless-sword/session-tools
  */
@@ -62,8 +63,12 @@ export declare function buildSessionToolsListTool(host: SessionToolHost): ToolDe
  */
 export declare function buildSessionToolsUpdateTool(host: SessionToolHost): ToolDefinition;
 /**
- * Register both session tools against the Host row.
- * @param ctx - plugin context carrying the tools service.
+ * Register both session tools in an AgentToolRegistry included in `ctx.tools`.
+ * Each Agent receives only the control tools its session's editing mode and
+ * stored enablement allow. The registry is synced on Agent creation and after
+ * every Host state change; a step captures the set that was current before it
+ * started.
+ * @param ctx - plugin context carrying the tools and agents services.
  * @param host - session tool face implementation.
  * @returns nothing.
  */

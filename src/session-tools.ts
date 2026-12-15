@@ -3,19 +3,22 @@
  * 工具 page actually renders, and one batch update limited to the switchable
  * rows a human can operate there.
  *
- * Both tools are ordinary global registrations with a step-time activation
- * condition. They are visible only while the calling session's 工具编辑模式 is
- * on and the session has explicitly enabled the tool; a mode-off session sees
- * neither schema nor dispatch. Registration itself is a load-time contribution;
- * the Host state remains the only owner of enablement.
+ * Both tools are ordinary global registrations whose per-Agent availability is
+ * set on an AgentToolRegistry included in `ctx.tools`. They are visible only
+ * while the calling session's 工具编辑模式 is on and the session has explicitly
+ * enabled the tool; a mode-off session sees neither schema nor dispatch.
+ * Registration itself is a load-time contribution; the Host state remains the
+ * only owner of enablement.
  *
  * @module @trisetide/relentless-sword/session-tools
  */
 
 import type { Context } from '@deepseek-ai/cordis'
+import type { Agent } from '@deepseek-ai/dsh-agent'
 import { HarnessError } from '@deepseek-ai/dsh-llm'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { AgentToolRegistry } from '@deepseek-ai/dsh-tools/pipeline'
 import type { SessionToolChange, SessionToolUpdate, SessionToolView } from './types.ts'
 import { RelentlessSwordError } from './errors.ts'
 import { SESSION_TOOLS_LIST_TOOL, SESSION_TOOLS_UPDATE_TOOL } from './session-tool-ids.ts'
@@ -214,21 +217,42 @@ export function buildSessionToolsUpdateTool(host: SessionToolHost): ToolDefiniti
 }
 
 /**
- * Register both session tools against the Host row.
- * @param ctx - plugin context carrying the tools service.
+ * Register both session tools in an AgentToolRegistry included in `ctx.tools`.
+ * Each Agent receives only the control tools its session's editing mode and
+ * stored enablement allow. The registry is synced on Agent creation and after
+ * every Host state change; a step captures the set that was current before it
+ * started.
+ * @param ctx - plugin context carrying the tools and agents services.
  * @param host - session tool face implementation.
  * @returns nothing.
  */
 export function registerSessionTools(ctx: Context, host: SessionToolHost): void {
-  ctx.inject(['tools'], (scope) => {
-    for (const definition of [buildSessionToolsListTool(host), buildSessionToolsUpdateTool(host)]) {
+  ctx.inject(['tools', 'agents'], (scope) => {
+    const registry = new AgentToolRegistry()
+    const definitions = [buildSessionToolsListTool(host), buildSessionToolsUpdateTool(host)]
+
+    for (const definition of definitions) {
       scope.effect(
-        () => scope.tools.register(definition, {
-          when: ({ agent }) => host.sessionControlToolAvailable(agent.session.id, definition.name),
-        }),
+        () => registry.register(definition),
         `relentless-sword.tool.${definition.name}`,
       )
     }
+    scope.effect(() => scope.tools.include(registry), 'relentless-sword.tools')
+
+    const sync = (agent: Agent): void => {
+      registry.set(
+        agent,
+        definitions
+          .filter(definition => host.sessionControlToolAvailable(agent.session.id, definition.name))
+          .map(definition => definition.name),
+      )
+    }
+    const syncAgents = (): void => {
+      for (const agent of scope.agents.list()) sync(agent)
+    }
+    scope.on('agent/created', ({ agent }) => { sync(agent) })
+    scope.on('relentless-sword/change', () => { syncAgents() })
+    syncAgents()
   })
 }
 

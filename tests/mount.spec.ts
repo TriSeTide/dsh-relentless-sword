@@ -13,6 +13,7 @@ import { scopeOf } from '@deepseek-ai/dsh-scope'
 import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
 import { MANAGED_TOOL_IDS } from '../src/tool-mounts.ts'
 import { SessionId } from '@deepseek-ai/dsh-session'
+import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
 import {
   mountAgentLoopTestDependencies, mountAgentLoopTestHarness,
 } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -48,22 +49,18 @@ describe('per-session tool mounts', () => {
     // A session that has never enabled a special tool still exposes the stable
     // declaration, but a hard call fails closed rather than falling through.
     const signal = new AbortController().signal
-    const resolveFor = (agent: typeof first) => ctx.tools.resolve({
-      agent,
-      modelSelection: { provider: 'mock', model: 'mock' },
-      signal,
-    })
+    const stepFor = (agent: typeof first) => ToolStep.capture(ctx.tools, agent)
     const faceFor = async (agent: typeof first): Promise<string> =>
       renderContextSnapshot(await ctx.systemPrompt.assemble({ scope: scopeOf(agent.ctx)! }))
-    const beforeEnable = await resolveFor(first)
-    const beforeSecond = await resolveFor(second)
-    expect(ctx.tools.schemas(first, beforeEnable).some(tool => tool.name === 'read')).toBe(true)
-    expect(ctx.tools.schemas(second, beforeSecond).some(tool => tool.name === 'read')).toBe(true)
+    const beforeEnable = await stepFor(first)
+    const beforeSecond = await stepFor(second)
+    expect(beforeEnable.declarations.some(definition => definition.name === 'read')).toBe(true)
+    expect(beforeSecond.declarations.some(definition => definition.name === 'read')).toBe(true)
     expect(await faceFor(first)).toContain('读取文件（read）')
     const beforeResult = await ctx.tools.execute({
       agent: first,
       signal,
-      toolSet: beforeEnable,
+      toolStep: beforeEnable,
       calls: [{ type: 'tool-call', id: ToolCallId('never-read'), name: 'read', arguments: JSON.stringify({ path: 'README.md' }) }],
     })
     expect(beforeResult.results[0]?.result.error?.info?.code).toBe('UNKNOWN_TOOL')
@@ -72,54 +69,46 @@ describe('per-session tool mounts', () => {
 
     // The Remote write awaits the optional mount, so the schema is already
     // live when the caller can start its next model step.
-    const firstEnabled = await resolveFor(first)
-    const secondAfterFirst = await resolveFor(second)
-    expect(ctx.tools.schemas(first, firstEnabled).some(tool => tool.name === 'read')).toBe(true)
-    expect(ctx.tools.schemas(second, secondAfterFirst).some(tool => tool.name === 'read')).toBe(true)
+    const firstEnabled = await stepFor(first)
+    const secondAfterFirst = await stepFor(second)
+    expect(firstEnabled.declarations.some(definition => definition.name === 'read')).toBe(true)
+    expect(secondAfterFirst.declarations.some(definition => definition.name === 'read')).toBe(true)
     expect(await faceFor(first)).toContain('读取文件（read）')
 
     await ctx.relentlessSword.setTool('mount-one', 'plugin_market', true)
     await ctx.relentlessSword.setTool('mount-one', 'plugin_manager', true)
-    const firstAllEnabled = await resolveFor(first)
-    const secondBeforeAny = await resolveFor(second)
-    expect(ctx.tools.schemas(first, firstAllEnabled).some(tool => tool.name === 'plugin_market')).toBe(true)
-    expect(ctx.tools.schemas(first, firstAllEnabled).some(tool => tool.name === 'plugin_manager')).toBe(true)
-    expect(ctx.tools.schemas(second, secondBeforeAny).some(tool => tool.name === 'plugin_market')).toBe(true)
-    expect(ctx.tools.schemas(second, secondBeforeAny).some(tool => tool.name === 'plugin_manager')).toBe(true)
+    const firstAllEnabled = await stepFor(first)
+    const secondBeforeAny = await stepFor(second)
+    expect(firstAllEnabled.declarations.some(definition => definition.name === 'plugin_market')).toBe(true)
+    expect(firstAllEnabled.declarations.some(definition => definition.name === 'plugin_manager')).toBe(true)
+    expect(secondBeforeAny.declarations.some(definition => definition.name === 'plugin_market')).toBe(true)
+    expect(secondBeforeAny.declarations.some(definition => definition.name === 'plugin_manager')).toBe(true)
 
     // A mounted suite must remain stable after its own tools/change burst.
     await new Promise(resolve => setTimeout(resolve, 250))
-    expect(ctx.tools.schemas(first).some(tool => tool.name === 'read')).toBe(true)
+    expect(ctx.tools.getAll(first).some(definition => definition.name === 'read')).toBe(true)
 
-    const staleToolSet = await ctx.tools.resolve({
-      agent: first,
-      modelSelection: { provider: 'mock', model: 'mock' },
-      signal,
-    })
-    expect(ctx.tools.schemas(first, staleToolSet).some(tool => tool.name === 'read')).toBe(true)
+    const staleToolSet = await stepFor(first)
+    expect(staleToolSet.declarations.some(definition => definition.name === 'read')).toBe(true)
 
     await ctx.relentlessSword.setTool('mount-one', 'read', false)
     // The suite stays mounted, while the next model-visible face excludes it.
     expect(await faceFor(first)).toContain('未启用/不可用')
     expect(await faceFor(first)).toContain('读取文件（read）')
-    const toolSet = await ctx.tools.resolve({
-      agent: first,
-      modelSelection: { provider: 'mock', model: 'mock' },
-      signal,
-    })
+    const toolStep = await stepFor(first)
     // The declaration stays stable for cache consistency; the live guard makes
     // both the stale and current sets fail closed.
-    expect(ctx.tools.schemas(first, toolSet).some(tool => tool.name === 'read')).toBe(true)
-    for (const admitted of [staleToolSet, toolSet]) {
+    expect(toolStep.declarations.some(definition => definition.name === 'read')).toBe(true)
+    for (const admitted of [staleToolSet, toolStep]) {
       const result = await ctx.tools.execute({
         agent: first,
         signal,
-        toolSet: admitted,
+        toolStep: admitted,
         calls: [{ type: 'tool-call', id: ToolCallId('disabled-read'), name: 'read', arguments: JSON.stringify({ path: 'README.md' }) }],
       })
       expect(result.results[0]?.result.error?.info?.code).toBe('UNKNOWN_TOOL')
     }
-    expect(ctx.tools.schemas(second, await resolveFor(second)).some(tool => tool.name === 'read')).toBe(true)
+    expect((await stepFor(second)).declarations.some(definition => definition.name === 'read')).toBe(true)
     await fiber.dispose()
   }, 20_000)
 })

@@ -56,8 +56,8 @@
 
 | 依赖 | 版本 |
 |---|---|
-| DSH | `>=0.2.2-rc.5 <0.3.0`（运行时 0.2.2-rc.5 基线） |
-| Node.js | `>=24.9.0` |
+| DSH | `^0.3.0-rc.2` |
+| Node.js | `^24.22.3 || >=26.13.1` |
 | 宿主服务 | 挂载时需要 `agents`、`tools` 两个 Cordis 服务 |
 
 本包是一个 Cordis 插件，随 `dsh.bundle.patch` 声明的一行 bundle 一起挂载/卸载。
@@ -75,7 +75,7 @@ dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
 **从 npm 安装：**
 
 ```sh
-dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.3
+dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.4
 ```
 
 **开发态本地安装（引用本地目录）：**

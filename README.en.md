@@ -56,8 +56,8 @@ Mounted per session as standard DSH tool packages: `tool-fs` (read / write / edi
 
 | Dependency | Version |
 |---|---|
-| DSH | `>=0.2.2-rc.5 <0.3.0` |
-| Node.js | `>=24.9.0` |
+| DSH | `^0.3.0-rc.2` |
+| Node.js | `^24.22.3 || >=26.13.1` |
 | Host services | `agents` and `tools` (Cordis) |
 
 This is a Cordis plugin mounted through the single bundle row declared by `dsh.bundle.patch`.
@@ -75,7 +75,7 @@ dsh plugin --profile <profile> add github:TriSeTide/dsh-relentless-sword
 **From npm:**
 
 ```sh
-dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.3
+dsh plugin --profile <profile> add @trisetide/relentless-sword@0.1.4
 ```
 
 **Local development (link a directory):**

@@ -16,7 +16,7 @@ import {
   mountAgentLoopTestHarness,
 } from '@deepseek-ai/dsh-agent-loop-testkit'
 
-const names = (ctx, agent) => ctx.tools.schemas(agent).map(tool => tool.name)
+const names = (ctx, agent) => ctx.tools.getAll(agent).map(tool => tool.name)
 
 function assert(condition, message) {
   if (!condition) throw new Error(message)

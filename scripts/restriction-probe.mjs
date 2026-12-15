@@ -20,7 +20,7 @@ ctx.tools.register(defineTool({
 }))
 const harness = await mountAgentLoopTestHarness(ctx)
 const agent = await harness.create(SessionId('probe'), { provider: 'mock', model: 'mock' })
-const has = () => ctx.tools.schemas(agent).some(tool => tool.name === 'alpha_tool')
+const has = () => ctx.tools.getAll(agent).some(tool => tool.name === 'alpha_tool')
 console.log('before', has())
 const release = agent.ctx.tools.restrict({ deny: ['alpha_tool'] })
 console.log('denied', has())

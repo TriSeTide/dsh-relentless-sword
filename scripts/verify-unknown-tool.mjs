@@ -18,6 +18,7 @@ import { join } from 'node:path'
 import { Context } from '@deepseek-ai/cordis'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { scopeOf } from '@deepseek-ai/dsh-scope'
+import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
 import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import {
@@ -39,17 +40,13 @@ const harness = await mountAgentLoopTestHarness(ctx)
 const fiber = await ctx.plugin(relentlessSword, { stateDir })
 const agent = await harness.create(SessionId('probe-special-tools'), { provider: 'mock', model: 'mock' })
 const signal = new AbortController().signal
-const resolve = () => ctx.tools.resolve({
-  agent,
-  modelSelection: { provider: 'mock', model: 'mock' },
-  signal,
-})
+const capture = () => ToolStep.capture(ctx.tools, agent)
 const execute = async (name, args) => {
-  const toolSet = await resolve()
+  const toolStep = capture()
   const batch = await ctx.tools.execute({
     agent,
     signal,
-    toolSet,
+    toolStep,
     calls: [{ type: 'tool-call', id: ToolCallId(`probe-${name}`), name, arguments: JSON.stringify(args) }],
   })
   return batch.results[0]?.result
@@ -67,8 +64,8 @@ try {
 
   // Never enabled: the stable declaration remains in the model schema, while a
   // hard call is denied.
-  const before = await resolve()
-  const beforeNames = ctx.tools.schemas(agent, before).map(tool => tool.name)
+  const before = capture()
+  const beforeNames = before.declarations.map(tool => tool.name)
   if (!beforeNames.includes('read')) {
     throw new Error('never-enabled read is missing from the stable model schema')
   }
@@ -86,8 +83,8 @@ try {
 
   // Enable: schema contains only the enabled special tool, and it executes.
   await ctx.relentlessSword.setTool(agent.session.id, 'read', true)
-  const afterEnable = await resolve()
-  const afterEnableNames = ctx.tools.schemas(agent, afterEnable).map(tool => tool.name)
+  const afterEnable = capture()
+  const afterEnableNames = afterEnable.declarations.map(tool => tool.name)
   if (!afterEnableNames.includes('read')) {
     throw new Error('enabled read is missing from the model schema')
   }
@@ -102,8 +99,8 @@ try {
 
   // Disable: schema drops it again; a stale/current call fails closed.
   await ctx.relentlessSword.setTool(agent.session.id, 'read', false)
-  const afterDisable = await resolve()
-  const afterDisableNames = ctx.tools.schemas(agent, afterDisable).map(tool => tool.name)
+  const afterDisable = capture()
+  const afterDisableNames = afterDisable.declarations.map(tool => tool.name)
   if (!afterDisableNames.includes('read')) {
     throw new Error('disabled read disappeared from the stable model schema')
   }

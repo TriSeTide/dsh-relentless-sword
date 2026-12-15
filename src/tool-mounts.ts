@@ -14,7 +14,7 @@
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { Context, Fiber, Plugin } from '@deepseek-ai/cordis'
 import { scopeOf } from '@deepseek-ai/dsh-scope'
-import type { ToolDefinition, ToolRegistrationOptions } from '@deepseek-ai/dsh-tools'
+import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
 
 /** One tool id offered by a managed suite. */
 export interface ManagedTool {
@@ -152,7 +152,7 @@ interface MountedSession {
  * disabled-name call a real `UNKNOWN_TOOL`: disposing a fiber would instead
  * make the call disappear entirely and invite a fallback tool.
  * @param ctx - exact Agent context.
- * @param enabled - tool ids currently allowed for this session.
+ * @param owned - managed ids this session's suite mounts have registered.
  * @returns a child context whose `tools.register` composes the gate.
  */
 function gateContext(ctx: Context, owned: Set<string>): Context {
@@ -160,9 +160,9 @@ function gateContext(ctx: Context, owned: Set<string>): Context {
   const proxy = new Proxy(tools, {
     get(target, property) {
       if (property === 'register') {
-        return (definition: ToolDefinition, options: ToolRegistrationOptions = {}) => {
+        return (definition: ToolDefinition) => {
           const name = definition.name
-          if (!MANAGED_TOOL_IDS.has(name)) return target.register(definition, options)
+          if (!MANAGED_TOOL_IDS.has(name)) return target.register(definition)
           // The declaration stays visible for the mounted lifetime, even while the
           // tool is disabled; execution is the only availability boundary. This
           // keeps a stale model choice as a real UNKNOWN_TOOL instead of making
@@ -173,7 +173,7 @@ function gateContext(ctx: Context, owned: Set<string>): Context {
           owned.add(name)
           let dispose: () => void
           try {
-            dispose = target.register(definition, options)
+            dispose = target.register(definition)
           } catch (error: unknown) {
             owned.delete(name)
             throw error
@@ -357,7 +357,7 @@ export class SessionToolMounts {
     const scope = scopeOf(agent.ctx)
     const mountedIds = new Set([...session.suites.values()].flatMap(mount => mount.wanted))
     const present = new Set(
-      scope === undefined ? [] : agent.ctx.tools.definitions(scope).map(definition => definition.name),
+      scope === undefined ? [] : agent.ctx.tools.getAll(scope).map(definition => definition.name),
     )
     // Preset/static and real global definitions cannot be registered a second time
     // in this Agent scope. Custom presets keep their static implementation; the

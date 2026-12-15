@@ -12,6 +12,7 @@ import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 import type { ToolDefinition } from '@deepseek-ai/dsh-tools'
+import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
 import {
   mountAgentLoopTestDependencies, mountAgentLoopTestHarness,
 } from '@deepseek-ai/dsh-agent-loop-testkit'
@@ -70,15 +71,11 @@ async function callTool(
   args: Record<string, unknown>,
 ): Promise<{ readonly isError: boolean; readonly code?: string; readonly value?: unknown }> {
   const signal = new AbortController().signal
-  const toolSet = await env.ctx.tools.resolve({
-    agent,
-    modelSelection: { provider: 'mock', model: 'mock' },
-    signal,
-  })
+  const toolStep = ToolStep.capture(env.ctx.tools, agent)
   const result = await env.ctx.tools.execute({
     agent,
     signal,
-    toolSet,
+    toolStep,
     calls: [{
       type: 'tool-call', id: ToolCallId(`${name}-${String(Date.now())}`), name,
       arguments: JSON.stringify(args),
@@ -96,11 +93,8 @@ async function callTool(
 describe('session tool activation', () => {
   it('hides both tools while the calling session is not in 工具编辑模式', async () => {
     const env = await setup()
-    const signal = new AbortController().signal
-    const offSet = await env.ctx.tools.resolve({
-      agent: env.agent, modelSelection: { provider: 'mock', model: 'mock' }, signal,
-    })
-    const offNames = env.ctx.tools.schemas(env.agent, offSet).map(schema => schema.name)
+    const offSet = ToolStep.capture(env.ctx.tools, env.agent)
+    const offNames = offSet.declarations.map(schema => schema.name)
     expect(offNames).not.toContain(SESSION_TOOLS_LIST_TOOL)
     expect(offNames).not.toContain(SESSION_TOOLS_UPDATE_TOOL)
   })
@@ -114,35 +108,28 @@ describe('session tool activation', () => {
   it('shows only the control tool a human enabled in the session', async () => {
     const env = await setup()
     await enableControlTool(env, 's1', SESSION_TOOLS_LIST_TOOL)
-    const signal = new AbortController().signal
-    const toolSet = await env.ctx.tools.resolve({
-      agent: env.agent, modelSelection: { provider: 'mock', model: 'mock' }, signal,
-    })
-    const names = env.ctx.tools.schemas(env.agent, toolSet).map(schema => schema.name)
+    const toolStep = ToolStep.capture(env.ctx.tools, env.agent)
+    const names = toolStep.declarations.map(schema => schema.name)
     expect(names).toContain(SESSION_TOOLS_LIST_TOOL)
     expect(names).not.toContain(SESSION_TOOLS_UPDATE_TOOL)
 
     await env.ctx.relentlessSword.setMode('s1', false)
-    const offSet = await env.ctx.tools.resolve({
-      agent: env.agent, modelSelection: { provider: 'mock', model: 'mock' }, signal,
-    })
-    const offNames = env.ctx.tools.schemas(env.agent, offSet).map(schema => schema.name)
+    const offSet = ToolStep.capture(env.ctx.tools, env.agent)
+    const offNames = offSet.declarations.map(schema => schema.name)
     expect(offNames).not.toContain(SESSION_TOOLS_LIST_TOOL)
-    expect(env.ctx.tools.schemas(env.agent).map(schema => schema.name)).toContain(SESSION_TOOLS_LIST_TOOL)
+    expect(env.ctx.tools.getAll().map(schema => schema.name)).toContain(SESSION_TOOLS_LIST_TOOL)
   })
 
   it('fails a stale admitted call after the mode is switched off', async () => {
     const env = await setup()
     await enableControlTool(env, 's1', SESSION_TOOLS_LIST_TOOL)
     const signal = new AbortController().signal
-    const staleSet = await env.ctx.tools.resolve({
-      agent: env.agent, modelSelection: { provider: 'mock', model: 'mock' }, signal,
-    })
+    const staleSet = ToolStep.capture(env.ctx.tools, env.agent)
     await env.ctx.relentlessSword.setMode('s1', false)
     const result = await env.ctx.tools.execute({
       agent: env.agent,
       signal,
-      toolSet: staleSet,
+      toolStep: staleSet,
       calls: [{
         type: 'tool-call', id: ToolCallId('stale-session-tools-list'), name: SESSION_TOOLS_LIST_TOOL,
         arguments: JSON.stringify({ sessionId: 's1' }),
@@ -155,11 +142,11 @@ describe('session tool activation', () => {
 describe('session tool lifecycle', () => {
   it('unregisters both tools when the plugin unloads', async () => {
     const env = await setup()
-    const names = env.ctx.tools.definitions().map(definition => definition.name)
+    const names = env.ctx.tools.getAll().map(definition => definition.name)
     expect(names).toContain(SESSION_TOOLS_LIST_TOOL)
     expect(names).toContain(SESSION_TOOLS_UPDATE_TOOL)
     await env.fiber.dispose()
-    const remaining = env.ctx.tools.definitions().map(definition => definition.name)
+    const remaining = env.ctx.tools.getAll().map(definition => definition.name)
     expect(remaining).not.toContain(SESSION_TOOLS_LIST_TOOL)
     expect(remaining).not.toContain(SESSION_TOOLS_UPDATE_TOOL)
   })
@@ -230,11 +217,8 @@ describe('session_tools_update', () => {
     expect(update.applied).toEqual([{ toolId: 'alpha_tool', enabled: false }])
     expect(update.tools.find(tool => tool.id === 'alpha_tool')?.enabled).toBe(false)
     await expect(env.ctx.relentlessSword.list('s1')).resolves.toBeDefined()
-    const signal = new AbortController().signal
-    const toolSet = await env.ctx.tools.resolve({
-      agent: env.agent, modelSelection: { provider: 'mock', model: 'mock' }, signal,
-    })
-    expect(env.ctx.tools.schemas(env.agent, toolSet).map(schema => schema.name)).not.toContain('alpha_tool')
+    const toolStep = ToolStep.capture(env.ctx.tools, env.agent)
+    expect(toolStep.declarations.map(schema => schema.name)).not.toContain('alpha_tool')
   })
 
   it('turns on the target session tool editing mode without a tool change', async () => {

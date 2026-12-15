@@ -195,7 +195,7 @@ export declare class RelentlessSword extends TypertRemoteService {
      * @returns the snapshot the panel renders.
      */
     private buildSnapshot;
-    /** Every globally registered tool definition, keyed by name. */
+    /** Every entry the unscoped tool root exposes, keyed by name. */
     private globalDefinitions;
     /**
      * Every definition one Agent resolves: globals plus its preset's scoped rows.

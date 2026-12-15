@@ -14,6 +14,7 @@ import { Context } from '@deepseek-ai/cordis'
 import { ToolCallId } from '@deepseek-ai/dsh-llm'
 import { SessionId } from '@deepseek-ai/dsh-session'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import { ToolStep } from '@deepseek-ai/dsh-tools/pipeline'
 import { scopeOf } from '@deepseek-ai/dsh-scope'
 import { renderContextSnapshot } from '@deepseek-ai/dsh-system-prompt'
 import {
@@ -134,31 +135,27 @@ describe('model-facing tool face', () => {
 describe('tool restrictions', () => {
   it('disables one global tool through the real registry mask', async () => {
     const env = await setup()
-    expect(env.ctx.tools.schemas(env.agent).map(tool => tool.name)).toContain('alpha_tool')
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).toContain('alpha_tool')
     await env.ctx.relentlessSword.setTool('s1', 'alpha_tool', false)
-    expect(env.ctx.tools.schemas(env.agent).map(tool => tool.name)).not.toContain('alpha_tool')
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).not.toContain('alpha_tool')
     const snapshot = await env.ctx.relentlessSword.list('s1')
     const alpha = snapshot.tools.find(tool => tool.id === 'alpha_tool')
     expect(alpha?.enabledBy?.['session:s1']).toBe(false)
     expect(alpha?.stepBy?.['session:s1']).toBe('hidden')
 
     await env.ctx.relentlessSword.setTool('s1', 'alpha_tool', true)
-    expect(env.ctx.tools.schemas(env.agent).map(tool => tool.name)).toContain('alpha_tool')
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).toContain('alpha_tool')
   })
 
   it('turns a stale global call into UNKNOWN_TOOL after the switch is off', async () => {
     const env = await setup()
     const signal = new AbortController().signal
-    const admitted = await env.ctx.tools.resolve({
-      agent: env.agent,
-      modelSelection: { provider: 'mock', model: 'mock' },
-      signal,
-    })
+    const admitted = ToolStep.capture(env.ctx.tools, env.agent)
     await env.ctx.relentlessSword.setTool('s1', 'alpha_tool', false)
     const result = await env.ctx.tools.execute({
       agent: env.agent,
       signal,
-      toolSet: admitted,
+      toolStep: admitted,
       calls: [{
         type: 'tool-call', id: ToolCallId('stale-alpha'), name: 'alpha_tool', arguments: '{}',
       }],
@@ -222,15 +219,11 @@ describe('tool restrictions', () => {
     })
     await expect(env.ctx.relentlessSword.setTool('s1', 'read', false)).resolves.toBeUndefined()
     const signal = new AbortController().signal
-    const toolSet = await env.ctx.tools.resolve({
-      agent: env.agent,
-      modelSelection: { provider: 'mock', model: 'mock' },
-      signal,
-    })
+    const toolStep = ToolStep.capture(env.ctx.tools, env.agent)
     const disabled = await env.ctx.tools.execute({
       agent: env.agent,
       signal,
-      toolSet,
+      toolStep,
       calls: [{ type: 'tool-call', id: ToolCallId('custom-static-read'), name: 'read', arguments: '{}' }],
     })
     expect(disabled.results[0]?.result.error?.info?.code).toBe('UNKNOWN_TOOL')
@@ -238,7 +231,7 @@ describe('tool restrictions', () => {
     const enabled = await env.ctx.tools.execute({
       agent: env.agent,
       signal,
-      toolSet,
+      toolStep,
       calls: [{ type: 'tool-call', id: ToolCallId('custom-static-read-on'), name: 'read', arguments: '{}' }],
     })
     expect(enabled.results[0]?.result.isError).toBe(false)
@@ -247,9 +240,9 @@ describe('tool restrictions', () => {
   it('lifts every installed mask when the plugin unloads', async () => {
     const env = await setup()
     await env.ctx.relentlessSword.setTool('s1', 'alpha_tool', false)
-    expect(env.ctx.tools.schemas(env.agent).map(tool => tool.name)).not.toContain('alpha_tool')
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).not.toContain('alpha_tool')
     await env.fiber.dispose()
-    expect(env.ctx.tools.schemas(env.agent).map(tool => tool.name)).toContain('alpha_tool')
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).toContain('alpha_tool')
   })
 
   it('keeps the disabled mask across a remount', async () => {
@@ -263,7 +256,7 @@ describe('tool restrictions', () => {
     const second = await setup({ stateDir, enableTools: false })
     const snapshot = await second.ctx.relentlessSword.list('s1')
     expect(snapshot.tools.find(tool => tool.id === 'alpha_tool')?.enabledBy?.['session:s1']).toBe(false)
-    expect(second.ctx.tools.schemas(second.agent).map(tool => tool.name)).not.toContain('alpha_tool')
+    expect(second.ctx.tools.getAll(second.agent).map(tool => tool.name)).not.toContain('alpha_tool')
   })
 })
 
@@ -290,7 +283,7 @@ describe('state document', () => {
     const env = await setup({ stateDir, enableTools: false })
     const snapshot = await env.ctx.relentlessSword.list('s1')
     expect(snapshot.tools.find(tool => tool.id === 'alpha_tool')?.enabledBy?.['session:s1']).toBe(true)
-    expect(env.ctx.tools.schemas(env.agent).map(tool => tool.name)).toContain('alpha_tool')
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).toContain('alpha_tool')
 
     const written = JSON.parse(await readFile(join(stateDir, DOCUMENT_FILE_NAME), 'utf8')) as {
       readonly queues?: unknown
