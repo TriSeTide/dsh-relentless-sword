@@ -8,7 +8,7 @@ This plugin makes "which tools the model can see and call in a session" controll
 
 ## Use cases
 
-- **Trim tools per session**: global tools start on; switch categories off inside one session, affecting only that session.
+- **Trim tools per session**: in normal mode global tools start on; turning tool editing mode on starts with every global tool off (only locked preset static tools stay), and switching tools on affects one session only.
 - **Protect preset contracts**: the static tools of official presets (`standard` / `minimal` / `ptc` / `cordis`) are locked read-only, so they cannot be switched off by mistake.
 - **Enable optional tools per session**: custom-preset static tools and optional tool packages (files, search, terminal, background jobs, plugin market/manager) are gated per session and fail closed.
 - **Who it is for**: users who need per-session tool sets on one DSH instance, and plugin/integration developers who need a controllable, auditable tool face for the model.
@@ -35,9 +35,9 @@ This plugin makes "which tools the model can see and call in a session" controll
 
 ### In-session UI
 
-- **Tools view**: lists global tools by category (「DSH base tools」 / 「Other global tools」); a static card shows the preset's static tools (read-only, with source preset, cannot be switched off); category-wide bulk selection, draft edits then save; 「Tool group presets」 can be created / applied / deleted.
+- **Tools view**: lists global tools by category; a static card shows the preset's static tools (read-only, with source preset, cannot be switched off); category-wide bulk selection, draft edits then save; 「Tool group presets」 can be created / applied / deleted, and applying one immediately writes the session's switches without leaving an unsaved draft.
 - **Preset view**: read-only current preset static tools, the system prompt, and a prompt-file preview.
-- **Tool editing mode capsule**: on the session header utilities and the new-session Hero, toggling tool editing for this session.
+- **Tool editing mode capsule**: on the session header utilities and the new-session Hero, toggling tool editing for this session. Turning it on clears the session's enabled global tools (locked preset static tools stay); turning it off while the Tools or Preset view is showing returns the panel to the session chat view.
 
 ### Model-facing session tools
 
@@ -112,11 +112,11 @@ The bundle row id is `elysia-relentless-sword`; it mounts both the Host service 
 - **New-session Hero**: the same capsule on `conversation.hero.options`, so the mode can be chosen before a session exists.
 - **Two session views**: the 「Tools」 and 「Preset」 tabs in the conversation tab strip.
 
-**Prerequisite**: tool editing mode must be on. While it is off, the 「Tools」 and 「Preset」 tabs are hidden and the model-facing session tools are not exposed.
+**Prerequisite**: tool editing mode must be on. While it is off, the 「Tools」 and 「Preset」 tabs and their rows in the View "more" menu are hidden and the model-facing session tools are not exposed; a session currently on one of those views falls back to chat.
 
 **Typical flow**
 
-1. Turn on tool editing mode in the session header.
+1. Turn on tool editing mode in the session header; every global tool starts off except locked preset static tools.
 2. Open the Tools view, switch global tools on or off, and Save.
 3. To reuse a selection, create a tool group and apply it in another session.
 4. Open the Preset view to check the current preset's system prompt read-only.

@@ -13,6 +13,7 @@
 import type {
   CapabilitySnapshot, ScopeKey, ScopeRef, StepGate, ToolEntry,
 } from '../types.ts'
+import { editableDynamicTools } from '../tool-face.ts'
 
 /**
  * Address key of the session scope, matching the Host's per-session records.
@@ -87,4 +88,33 @@ export function currentScope(snapshot: CapabilitySnapshot): ScopeRef | undefined
 /** The verdict a rendered dynamic switch reads for the session. */
 export function toolStep(tool: ToolEntry, key: ScopeKey): StepGate {
   return tool.stepBy?.[key] ?? (tool.enabledBy?.[key] === true ? 'active' : 'hidden')
+}
+
+/** One persisted switch a tool-group preset asks the Host to perform. */
+export interface ToolPresetWrite {
+  readonly toolId: string
+  readonly enabled: boolean
+}
+
+/**
+ * The switches needed to make the session's current tool face match one
+ * tool-group preset. The comparison uses the committed snapshot, never the
+ * unsaved draft, so the returned writes can be persisted immediately.
+ * @param snapshot - the loaded Host snapshot.
+ * @param presetTools - tool ids the preset selects.
+ * @returns only the editable rows whose committed verdict must change.
+ */
+export function toolPresetWrites(
+  snapshot: CapabilitySnapshot,
+  presetTools: readonly string[],
+): readonly ToolPresetWrite[] {
+  const selected = currentScope(snapshot)
+  if (selected === undefined) return []
+  const key = scopeKeyOf(selected)
+  const wanted = new Set(presetTools)
+  return editableDynamicTools(snapshot.tools, effectivePresetId(snapshot)).flatMap((tool) => {
+    const before = tool.enabledBy?.[key] ?? true
+    const next = wanted.has(tool.id)
+    return before === next ? [] : [{ toolId: tool.id, enabled: next }]
+  })
 }

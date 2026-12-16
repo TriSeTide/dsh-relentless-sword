@@ -14,7 +14,7 @@ import type { RelentlessSwordApi } from './api.ts'
 import { notifyCapabilityChanged, subscribeCapabilityChanged } from './capability-events.ts'
 import { classifyWriteFailure, describeFailure } from './errors.ts'
 
-import { currentScope, effectivePresetId, scopeKeyOf } from './panel-state.ts'
+import { currentScope, effectivePresetId, scopeKeyOf, toolPresetWrites } from './panel-state.ts'
 import { editableDynamicTools } from '../tool-face.ts'
 import { ControlPanelFailure, ControlPanelLoading, ControlPanelView, type PanelTab } from './ControlPanelView.tsx'
 import css from './ControlPanelPage.module.css'
@@ -134,6 +134,22 @@ export function ControlPanelPage({ api, t, tab }: ControlPanelPageProps): ReactN
     }
   }, [api, load])
 
+  // 工具编辑模式关掉后，这两个视图随模式一起隐藏。DSH 的视图注册是 root
+  // 级、无法按会话撤回；既然当前视图已经不可用，就切回会话自己的首个原生
+  // 视图（聊天），而不是留下一个空面板。
+  useEffect(() => {
+    if (load.status !== 'ready') return
+    const row = load.snapshot.sessions[0]
+    if (row === undefined || row.orchestrated !== false) return
+    const own = new Set([t('tabTools'), t('tabPreset')])
+    const tabs = document.querySelectorAll<HTMLButtonElement>('[data-conversation-tabs] > button[role="tab"]')
+    for (const tab of tabs) {
+      if (own.has(tab.textContent?.trim() ?? '')) continue
+      tab.click()
+      return
+    }
+  }, [load, t])
+
   const snapshot = load.status === 'ready' ? load.snapshot : undefined
   const selected: ScopeRef | undefined = snapshot === undefined ? undefined : currentScope(snapshot)
 
@@ -215,13 +231,35 @@ export function ControlPanelPage({ api, t, tab }: ControlPanelPageProps): ReactN
 
   const applyToolPreset = (preset: ToolPresetEntry): void => {
     if (selected === undefined || snapshot === undefined || saving) return
-    const next: Record<string, boolean> = {}
-    for (const tool of editableTools(snapshot)) next[tool.id] = preset.tools.includes(tool.id)
-    setDraft(next)
-    setDirty(true)
-    setSelectedToolPresetId(preset.id)
-    setNotice(t('toolPresetApplied', { name: preset.name }))
+    const writes = toolPresetWrites(snapshot, preset.tools)
     setFailure(undefined)
+    setNotice(undefined)
+    setSaving(true)
+    if (writes.length === 0) {
+      setSaving(false)
+      setDraft({})
+      setDirty(false)
+      setSelectedToolPresetId(preset.id)
+      setNotice(t('toolPresetApplied', { name: preset.name }))
+      return
+    }
+    const controller = new AbortController()
+    void (async () => {
+      for (const write of writes) {
+        await api.setTool(write.toolId, write.enabled, controller.signal)
+      }
+    })().then(
+      () => {
+        setSaving(false)
+        setDraft({})
+        setDirty(false)
+        setSelectedToolPresetId(preset.id)
+        setNotice(t('toolPresetApplied', { name: preset.name }))
+        notifyCapabilityChanged()
+        setRequest(value => value + 1)
+      },
+      reportWriteFailure,
+    )
   }
 
   const createToolPreset = async (name: string): Promise<boolean> => {

@@ -165,18 +165,23 @@ export class RelentlessSwordStore {
   }
 
   /**
-   * Turn 工具编辑模式 on or off for one session.
+   * Turn 工具编辑模式 on or off for one session. Enabling starts from a clean
+   * face: only preset static tools stay on, and every dynamic tool must be
+   * switched on explicitly for this session.
    * @param sessionId - target session.
-   * @param enabled - true installs the stored deny mask; false releases it.
+   * @param enabled - true starts a clean editing face; false releases the mask.
    * @returns after the document is durable.
    */
   async setOrchestrated(sessionId: string, enabled: boolean): Promise<void> {
     const current = this.session(sessionId)
+    const next = enabled
+      ? { ...current, orchestrated: true, enabledTools: [] }
+      : { ...current, orchestrated: false }
     await this.commit({
       ...this.document,
       sessions: {
         ...this.document.sessions,
-        [sessionId]: { ...current, orchestrated: enabled },
+        [sessionId]: next,
       },
     })
   }

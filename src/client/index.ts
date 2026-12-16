@@ -46,22 +46,25 @@ const VIEWS: readonly RelentlessSwordView[] = [
 export const RELENTLESS_SWORD_TAB_ATTRIBUTE = 'data-relentless-sword-tab'
 
 /**
- * Mark only the RelentlessSword tool/preset buttons in the native tab strip. The View
- * registry is root-scoped, so the client cannot make registration
- * session-conditional; the marker gives CSS a stable selector that does not
- * depend on the number of other views or on nth-child positions.
+ * Mark only the RelentlessSword tool/preset buttons in the native tab strip and
+ * in the View "More" menu. The View registry is root-scoped, so the client
+ * cannot make registration session-conditional; the marker gives CSS a stable
+ * selector that does not depend on the number of other views or on nth-child
+ * positions. A view folded into the More menu keeps its menu row there, so the
+ * row carries the same marker and hides with the tab.
  * @param labels - localized tool and preset labels.
  * @returns nothing.
  */
 function markRelentlessSwordTabs(labels: { tools: string; preset: string }): void {
   const strip = document.querySelector('[data-conversation-tabs]')
-  if (strip === null) return
-  for (const button of strip.querySelectorAll(':scope > button[role="tab"]')) {
-    const text = button.textContent?.trim()
+  const mark = (element: Element): void => {
+    const text = element.textContent?.trim()
     const marker = text === labels.tools ? 'tools' : text === labels.preset ? 'preset' : undefined
-    if (marker === undefined) button.removeAttribute(RELENTLESS_SWORD_TAB_ATTRIBUTE)
-    else button.setAttribute(RELENTLESS_SWORD_TAB_ATTRIBUTE, marker)
+    if (marker === undefined) element.removeAttribute(RELENTLESS_SWORD_TAB_ATTRIBUTE)
+    else element.setAttribute(RELENTLESS_SWORD_TAB_ATTRIBUTE, marker)
   }
+  for (const button of strip?.querySelectorAll(':scope > button[role="tab"]') ?? []) mark(button)
+  for (const item of document.querySelectorAll('[role="menuitem"]')) mark(item)
 }
 
 /**

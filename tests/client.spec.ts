@@ -6,9 +6,13 @@
 import { describe, expect, it } from 'vitest'
 import type { ClientConnectionRpc } from '@deepseek-ai/dsh-client-connection/client'
 import type { CapabilitySnapshot } from '../src/types.ts'
+import type { ControlPanelLocaleKey } from '../src/client/locales.ts'
 import { createRelentlessSwordApi, RelentlessSwordRemoteError } from '../src/client/api.ts'
+import { categoryOfTool } from '../src/client/categories.ts'
+import { toolLabel } from '../src/client/labels.ts'
+import { zh } from '../src/client/locales.ts'
 import {
-  currentScope, effectivePresetId, isShadowed, scopeKeyOf, shadowedToolIds, staticToolsFor, toolStep,
+  currentScope, effectivePresetId, isShadowed, scopeKeyOf, shadowedToolIds, staticToolsFor, toolPresetWrites, toolStep,
 } from '../src/client/panel-state.ts'
 
 function snapshot(): CapabilitySnapshot {
@@ -117,5 +121,43 @@ describe('panel projections', () => {
     const dynamic = loaded.tools[1]!
     expect(toolStep(dynamic, 'session:s1')).toBe('hidden')
     expect(toolStep(dynamic, 'session:other')).toBe('hidden')
+  })
+
+  it('computes only the switches a tool-group preset must change', () => {
+    const loaded = snapshot()
+    expect(toolPresetWrites(loaded, ['alpha_tool'])).toEqual([{ toolId: 'alpha_tool', enabled: true }])
+    expect(toolPresetWrites(loaded, [])).toEqual([])
+    const enabled = {
+      ...loaded,
+      tools: loaded.tools.map(tool => tool.id === 'alpha_tool'
+        ? { ...tool, enabledBy: { 'session:s1': true }, stepBy: { 'session:s1': 'active' as const } }
+        : tool),
+    }
+    expect(toolPresetWrites(enabled, [])).toEqual([{ toolId: 'alpha_tool', enabled: false }])
+    expect(toolPresetWrites(enabled, ['alpha_tool'])).toEqual([])
+  })
+})
+
+describe('tool labels and categories', () => {
+  const t = (key: ControlPanelLocaleKey): string => zh[key]
+
+  it('prefers a provider Chinese name and resolves static and dynamic ids', () => {
+    expect(toolLabel(t, 'read')).toBe('读取文件')
+    expect(toolLabel(t, 'mcp__ayla__ayla_exec')).toBe('Ayla 操作')
+    expect(toolLabel(t, 'session_tools_list')).toBe('查看会话工具')
+    expect(toolLabel(t, 'read', true, '读取工具')).toBe('读取工具')
+    expect(toolLabel(t, 'read', false)).toBe('read')
+    expect(toolLabel(t, 'unknown_live_tool')).toBe('unknown_live_tool')
+  })
+
+  it('groups every live tool family by function', () => {
+    expect(categoryOfTool('apply_patch')).toBe('files')
+    expect(categoryOfTool('schedule_edit')).toBe('tasks')
+    expect(categoryOfTool('session_send')).toBe('agents')
+    expect(categoryOfTool('event_rule_test')).toBe('context')
+    expect(categoryOfTool('document_render')).toBe('office')
+    expect(categoryOfTool('cordis_inspect')).toBe('plugins')
+    expect(categoryOfTool('mcp__ayla__ayla_read')).toBe('plugins')
+    expect(categoryOfTool('unclassified_live_tool')).toBe('other')
   })
 })

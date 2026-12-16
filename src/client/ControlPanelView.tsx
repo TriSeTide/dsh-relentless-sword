@@ -370,11 +370,7 @@ export function ControlPanelView({
     ? 0
     : pluginTools.filter(tool => draft[tool.id] ?? tool.enabledBy?.[key] ?? true).length
   if (snapshot.sessions[0]?.orchestrated === false) {
-    return (
-      <div className={css.page} data-relentless-sword-panel>
-        <p className={css.notice}>{t('modeRequired')}</p>
-      </div>
-    )
+    return null
   }
   return (
     <div className={css.page} data-relentless-sword-panel>

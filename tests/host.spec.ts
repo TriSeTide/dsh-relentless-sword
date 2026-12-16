@@ -93,6 +93,7 @@ describe('model-facing tool face', () => {
     const enabledFace = await faceFor(env)
     expect(enabledFace).toContain('[Relentless-Sword 工具面]')
     expect(enabledFace).toContain('工具编辑模式：开启')
+    expect(enabledFace).toContain('仅预设中的静态锁定工具固定存在，其他全局工具默认关闭，需要到工具编辑处手动开启')
     expect(enabledFace).toContain('已启用：')
     expect(enabledFace).toContain('alpha_tool')
     expect(enabledFace).not.toContain('特殊工具面')
@@ -103,7 +104,15 @@ describe('model-facing tool face', () => {
     expect(defaultFace).toContain('alpha_tool')
 
     await env.ctx.relentlessSword.setMode('s1', true)
-    expect(await faceFor(env)).toContain('工具编辑模式：开启')
+    const reenteredFace = await faceFor(env)
+    expect(reenteredFace).toContain('工具编辑模式：开启')
+    expect(reenteredFace).toContain('已启用：无')
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).not.toContain('alpha_tool')
+    expect((await env.ctx.relentlessSword.list('s1')).tools
+      .find(tool => tool.id === 'alpha_tool')?.enabledBy?.['session:s1']).toBe(false)
+
+    await env.ctx.relentlessSword.setTool('s1', 'alpha_tool', true)
+    expect(await faceFor(env)).toContain('已启用：alpha_tool')
   })
 
   it('reports tools added and removed since the previous face', async () => {
@@ -282,8 +291,10 @@ describe('state document', () => {
 
     const env = await setup({ stateDir, enableTools: false })
     const snapshot = await env.ctx.relentlessSword.list('s1')
-    expect(snapshot.tools.find(tool => tool.id === 'alpha_tool')?.enabledBy?.['session:s1']).toBe(true)
-    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).toContain('alpha_tool')
+    // Re-entering tool editing mode starts from an empty selection, so a legacy
+    // record that still carries enabledTools does not revive them.
+    expect(snapshot.tools.find(tool => tool.id === 'alpha_tool')?.enabledBy?.['session:s1']).toBe(false)
+    expect(env.ctx.tools.getAll(env.agent).map(tool => tool.name)).not.toContain('alpha_tool')
 
     const written = JSON.parse(await readFile(join(stateDir, DOCUMENT_FILE_NAME), 'utf8')) as {
       readonly queues?: unknown

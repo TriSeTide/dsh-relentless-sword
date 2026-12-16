@@ -39,9 +39,11 @@ export declare class RelentlessSwordStore {
     /** Whether 工具编辑模式 is active for one session. */
     orchestrated(sessionId: string): boolean;
     /**
-     * Turn 工具编辑模式 on or off for one session.
+     * Turn 工具编辑模式 on or off for one session. Enabling starts from a clean
+     * face: only preset static tools stay on, and every dynamic tool must be
+     * switched on explicitly for this session.
      * @param sessionId - target session.
-     * @param enabled - true installs the stored deny mask; false releases it.
+     * @param enabled - true starts a clean editing face; false releases the mask.
      * @returns after the document is durable.
      */
     setOrchestrated(sessionId: string, enabled: boolean): Promise<void>;
