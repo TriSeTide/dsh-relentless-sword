@@ -35,7 +35,7 @@ This plugin makes "which tools the model can see and call in a session" controll
 
 ### In-session UI
 
-- **Tools view**: lists global tools by category; a static card shows the preset's static tools (read-only, with source preset, cannot be switched off); category-wide bulk selection, draft edits then save; 「Tool group presets」 can be created / applied / deleted, and applying one immediately writes the session's switches without leaving an unsaved draft.
+- **Tools view**: lists global tools by owning plugin, with remote-plugin tools in their own group; a static card shows the preset's static tools (read-only, with source preset, cannot be switched off); plugin-wide bulk selection, draft edits then save; 「Tool group presets」 can be created / applied / deleted, and applying one immediately writes the session's switches without leaving an unsaved draft.
 - **Preset view**: read-only current preset static tools, the system prompt, and a prompt-file preview.
 - **Tool editing mode capsule**: on the session header utilities and the new-session Hero, toggling tool editing for this session. Turning it on clears the session's enabled global tools (locked preset static tools stay); turning it off while the Tools or Preset view is showing returns the panel to the session chat view.
 

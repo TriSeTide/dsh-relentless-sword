@@ -8,7 +8,7 @@ import type { ClientConnectionRpc } from '@deepseek-ai/dsh-client-connection/cli
 import type { CapabilitySnapshot } from '../src/types.ts'
 import type { ControlPanelLocaleKey } from '../src/client/locales.ts'
 import { createRelentlessSwordApi, RelentlessSwordRemoteError } from '../src/client/api.ts'
-import { categoryOfTool } from '../src/client/categories.ts'
+import { categoryOfTool, toolCategories } from '../src/client/categories.ts'
 import { toolLabel } from '../src/client/labels.ts'
 import { zh } from '../src/client/locales.ts'
 import {
@@ -150,14 +150,34 @@ describe('tool labels and categories', () => {
     expect(toolLabel(t, 'unknown_live_tool')).toBe('unknown_live_tool')
   })
 
-  it('groups every live tool family by function', () => {
-    expect(categoryOfTool('apply_patch')).toBe('files')
-    expect(categoryOfTool('schedule_edit')).toBe('tasks')
-    expect(categoryOfTool('session_send')).toBe('agents')
-    expect(categoryOfTool('event_rule_test')).toBe('context')
-    expect(categoryOfTool('document_render')).toBe('office')
-    expect(categoryOfTool('cordis_inspect')).toBe('plugins')
-    expect(categoryOfTool('mcp__ayla__ayla_read')).toBe('plugins')
+  it('groups every live tool under the plugin that registers it', () => {
+    expect(categoryOfTool('apply_patch')).toBe('dsh')
+    expect(categoryOfTool('schedule_edit')).toBe('dsh')
+    expect(categoryOfTool('document_render')).toBe('dsh')
+    expect(categoryOfTool('cordis_inspect')).toBe('dsh')
+    expect(categoryOfTool('compress')).toBe('billion-context')
+    expect(categoryOfTool('session_send')).toBe('daybreak-sentinel')
+    expect(categoryOfTool('event_rule_test')).toBe('daybreak-sentinel')
+    expect(categoryOfTool('preset_list')).toBe('flawless-ego')
+    expect(categoryOfTool('channel_reply')).toBe('hoarding-calico')
+    expect(categoryOfTool('session_tools_list')).toBe('relentless-sword')
+    expect(categoryOfTool('mcp__ayla__ayla_read')).toBe('trickster-contraption')
+    expect(categoryOfTool('remote_list_sessions')).toBe('ds-harness-remote')
+    expect(categoryOfTool('remote_send_message')).toBe('ds-harness-remote')
+    expect(categoryOfTool('list_mcp_resources')).toBe('mcp')
     expect(categoryOfTool('unclassified_live_tool')).toBe('other')
+  })
+
+  it('keeps remote tools out of the other plugin groups', () => {
+    const entries = [
+      ['read', true], ['remote_list_sessions', false], ['session_send', true],
+    ].map(([id, enabled]) => ({
+      id: id as string, nameZh: id as string, group: 'registered' as const, scope: 'global' as const,
+      origin: 'dynamic' as const, locked: false, enabledBy: { s1: enabled as boolean },
+    }))
+    const categories = toolCategories(entries)
+    expect(categories.map(category => category.id)).toEqual(['dsh', 'daybreak-sentinel', 'ds-harness-remote'])
+    expect(categories.find(category => category.id === 'ds-harness-remote')?.tools.map(tool => tool.id))
+      .toEqual(['remote_list_sessions'])
   })
 })

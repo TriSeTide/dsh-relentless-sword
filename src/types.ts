@@ -47,7 +47,7 @@ export interface ToolEntry {
   readonly id: string
   /** Chinese display name supplied by the provider. */
   readonly nameZh?: string
-  /** Functional group id the panel uses for display. */
+  /** Registration group: `static`, `managed`, or `registered`. */
   readonly group: string
   /** Registration scope: a global row or an Agent-scoped row. */
   readonly scope: ToolScope

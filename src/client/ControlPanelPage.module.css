@@ -208,17 +208,6 @@
   font: inherit;
 }
 
-.parentGroup {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  border: 0.5px solid var(--dsw-alias-border-l4);
-  border-radius: var(--dsw-radius-md);
-  padding: 8px;
-  background: var(--dsw-alias-bg-module-platform);
-}
-
-.parentHeaderRow,
 .categoryHeaderRow {
   display: flex;
   align-items: center;
@@ -226,7 +215,6 @@
   width: 100%;
 }
 
-.parentHeaderRow .parentHeader,
 .categoryHeaderRow .categoryHeader {
   flex: 1 1 auto;
   min-width: 0;
@@ -239,26 +227,6 @@
   flex: none;
   padding: 4px;
   cursor: pointer;
-}
-
-.parentHeader {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  box-sizing: border-box;
-  border: 0;
-  border-radius: var(--dsw-radius-sm);
-  padding: 4px 6px;
-  background: transparent;
-  color: var(--dsw-alias-label-primary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.parentHeader:hover {
-  background: var(--dsw-alias-interactive-bg-hover);
 }
 
 .categoryCard {

@@ -101,13 +101,35 @@ describe('tool panel view', () => {
     expect(markup).toContain('data-relentless-sword-panel="true"')
   })
 
-  it('renders tool categories, counts, bulk selection, and both tool groups', () => {
+  it('renders plugin tool categories, counts, and bulk selection', () => {
     const markup = render()
     expect(markup).toContain('1/1')
     expect(markup).toContain('DSH 基础工具')
-    expect(markup).toContain('其他全局工具')
+    expect(markup).toContain('其他工具')
+    expect(markup).not.toContain('其他全局工具')
+    expect(markup).not.toContain('data-parent-id=')
     expect(markup).toContain('阿尔法')
     expect(markup).toContain('一键选择')
+  })
+
+  it('renders remote tools in their own plugin category', () => {
+    const base = snapshot()
+    const withRemote: CapabilitySnapshot = {
+      ...base,
+      tools: [
+        ...base.tools,
+        {
+          id: 'remote_list_sessions', nameZh: '列出远程会话', group: 'registered', scope: 'global',
+          origin: 'dynamic', locked: false, enabledBy: { 'session:s1': true },
+          stepBy: { 'session:s1': 'active' },
+        },
+      ],
+    }
+    const markup = render({ snapshot: withRemote })
+    expect(markup).toContain('远程插件')
+    expect(markup).toContain('列出远程会话')
+    expect(markup).toContain('data-tool-id="remote_list_sessions"')
+    expect(markup).not.toContain('data-parent-id="dsh-native"')
   })
 
   it('renders the static card as read-only with its source preset', () => {

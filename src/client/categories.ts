@@ -1,7 +1,10 @@
 /**
- * Functional categories for the dynamic tool list. The Host reports one flat
- * universe; the panel groups it by what each tool is for so a long list stays
- * navigable. Order is stable and each category is independently collapsible.
+ * Plugin categories for the dynamic tool list. The Host reports one flat
+ * universe and its tool registry carries no plugin ownership, so the panel maps
+ * known tool families to the plugin that registers them; unrecognized rows fall
+ * back to Other instead of being folded into an unrelated plugin. Remote tools
+ * stay in the remote plugin's group and Ayla MCP tools stay with Trickster.
+ * Order is stable and each category is independently collapsible.
  *
  * @module @trisetide/relentless-sword/client/categories
  */
@@ -9,7 +12,7 @@
 import type { ToolEntry } from './types.ts'
 import type { ControlPanelLocaleKey } from './locales.ts'
 
-/** One functional category of dynamic tools. */
+/** One plugin category of dynamic tools. */
 export interface ToolCategory {
   /** Stable category id used for collapse state and DOM markers. */
   readonly id: string
@@ -21,41 +24,34 @@ export interface ToolCategory {
 
 /** Display order; `other` always last. */
 const ORDER = [
-  'files', 'terminal', 'tasks', 'agents', 'goals', 'context', 'office', 'plugins', 'web', 'other',
+  'dsh',
+  'billion-context',
+  'daybreak-sentinel',
+  'flawless-ego',
+  'hoarding-calico',
+  'relentless-sword',
+  'trickster-contraption',
+  'ds-harness-remote',
+  'mcp',
+  'other',
 ] as const
 
 const LABELS: Readonly<Record<string, ControlPanelLocaleKey>> = {
-  files: 'categoryFiles',
-  terminal: 'categoryTerminal',
-  tasks: 'categoryTasks',
-  agents: 'categoryAgents',
-  goals: 'categoryGoals',
-  context: 'categoryContext',
-  office: 'categoryOffice',
-  plugins: 'categoryPlugins',
-  web: 'categoryWeb',
+  dsh: 'categoryDshBase',
+  'billion-context': 'categoryBillionContext',
+  'daybreak-sentinel': 'categoryDaybreakSentinel',
+  'flawless-ego': 'categoryFlawlessEgo',
+  'hoarding-calico': 'categoryHoardingCalico',
+  'relentless-sword': 'categoryRelentlessSword',
+  'trickster-contraption': 'categoryTricksterContraption',
+  'ds-harness-remote': 'categoryRemotePlugin',
+  mcp: 'categoryMcp',
   other: 'categoryOther',
 }
 
-/**
- * Tools the DSH base bundle registers globally. Preset-owned static rows are
- * reported separately as `origin: 'static'`; this list is the display split
- * between the base surface and optional packages (plugin market, Cordis
- * inspection, external MCP). The original panel derived the same split from the
- * `standard` preset's static face plus the base bundle's global rows.
- */
-export const DSH_CORE_GLOBAL_TOOL_IDS: ReadonlySet<string> = new Set([
+/** Tools registered by the DSH base bundles rather than an optional plugin. */
+const DSH_BASE_TOOL_IDS: ReadonlySet<string> = new Set([
   'working_directory',
-  'compress',
-  'decompress',
-  'search_context',
-  'team_task_create',
-  'team_task_get',
-  'team_task_list',
-  'team_task_update',
-  'acp_status',
-  'acp_cache',
-  'acp_read_original_image',
   'exit_plan_mode',
   'read',
   'write',
@@ -69,120 +65,106 @@ export const DSH_CORE_GLOBAL_TOOL_IDS: ReadonlySet<string> = new Set([
   'job_list',
   'job_output',
   'job_kill',
-  'skill',
-  'list_subagent_models',
+  'team_task_create',
+  'team_task_get',
+  'team_task_list',
+  'team_task_update',
+  'todo_write',
+  'workflow',
+  'schedule_create',
+  'schedule_list',
+  'schedule_view',
+  'schedule_edit',
   'subagent',
   'subagent_fork',
-  'interrupt_agent',
   'list_agents',
-  'send_message',
   'wait_agent',
-  'todo_write',
+  'send_message',
+  'list_subagent_models',
+  'interrupt_agent',
+  'ask_user_question',
   'create_goal',
   'get_goal',
   'update_goal',
-  'workflow',
+  'skill',
+  'plugin_manager',
+  'plugin_market',
+  'cordis_inspect',
+  'cordis_inspect_list',
+  'cordis_inspect_query',
   'web_search',
   'web_fetch',
+  'document_render',
+  'document_convert',
+  'document_recalculate',
+  'present',
 ])
 
-const TOOL_CATEGORY: Readonly<Record<string, string>> = {
-  read: 'files',
-  write: 'files',
-  edit: 'files',
-  apply_patch: 'files',
-  glob: 'files',
-  grep: 'files',
-  read_image: 'files',
-  bash: 'terminal',
-  pwsh: 'terminal',
-  job_list: 'tasks',
-  job_output: 'tasks',
-  job_kill: 'tasks',
-  team_task_create: 'tasks',
-  team_task_list: 'tasks',
-  team_task_get: 'tasks',
-  team_task_update: 'tasks',
-  todo_write: 'tasks',
-  workflow: 'tasks',
-  schedule_create: 'tasks',
-  schedule_list: 'tasks',
-  schedule_view: 'tasks',
-  schedule_edit: 'tasks',
-  subagent: 'agents',
-  subagent_fork: 'agents',
-  list_agents: 'agents',
-  wait_agent: 'agents',
-  send_message: 'agents',
-  list_subagent_models: 'agents',
-  interrupt_agent: 'agents',
-  ask_user_question: 'agents',
-  session_create: 'agents',
-  session_list: 'agents',
-  session_send: 'agents',
-  channel_reply: 'agents',
-  remote_create_session: 'agents',
-  remote_create_worktree: 'agents',
-  remote_download_file: 'agents',
-  remote_get_operation: 'agents',
-  remote_interrupt_session: 'agents',
-  remote_list_host_web_services: 'agents',
-  remote_list_hosts: 'agents',
-  remote_list_presets: 'agents',
-  remote_list_sessions: 'agents',
-  remote_list_workspaces: 'agents',
-  remote_read_session: 'agents',
-  remote_select_preset: 'agents',
-  remote_send_message: 'agents',
-  remote_upload_file: 'agents',
-  remote_wait_sessions: 'agents',
-  get_goal: 'goals',
-  create_goal: 'goals',
-  update_goal: 'goals',
-  exit_plan_mode: 'goals',
-  working_directory: 'context',
-  compress: 'context',
-  decompress: 'context',
-  search_context: 'context',
-  acp_status: 'context',
-  acp_cache: 'context',
-  acp_read_original_image: 'context',
-  absence_create: 'context',
-  timer_create: 'context',
-  context_list: 'context',
-  context_cancel: 'context',
-  event_rule_create: 'context',
-  event_rule_test: 'context',
-  session_tools_list: 'context',
-  session_tools_update: 'context',
-  document_render: 'office',
-  document_convert: 'office',
-  document_recalculate: 'office',
-  present: 'office',
-  skill: 'plugins',
-  plugin_manager: 'plugins',
-  plugin_market: 'plugins',
-  cordis_inspect: 'plugins',
-  cordis_inspect_list: 'plugins',
-  cordis_inspect_query: 'plugins',
-  list_mcp_resources: 'plugins',
-  list_mcp_resource_templates: 'plugins',
-  read_mcp_resource: 'plugins',
-  web_search: 'web',
-  web_fetch: 'web',
-}
+const BILLION_CONTEXT_TOOL_IDS: ReadonlySet<string> = new Set([
+  'compress',
+  'decompress',
+  'search_context',
+  'acp_status',
+  'acp_cache',
+  'acp_read_original_image',
+])
+
+const DAYBREAK_SENTINEL_TOOL_IDS: ReadonlySet<string> = new Set([
+  'absence_create',
+  'timer_create',
+  'context_list',
+  'context_cancel',
+  'event_rule_create',
+  'event_rule_test',
+  'session_create',
+  'session_list',
+  'session_send',
+])
+
+const FLAWLESS_EGO_TOOL_IDS: ReadonlySet<string> = new Set([
+  'preset_create',
+  'preset_list',
+])
+
+const HOARDING_CALICO_TOOL_IDS: ReadonlySet<string> = new Set([
+  'channel_reply',
+])
+
+const RELENTLESS_SWORD_TOOL_IDS: ReadonlySet<string> = new Set([
+  'session_tools_list',
+  'session_tools_update',
+])
+
+const MCP_TOOL_IDS: ReadonlySet<string> = new Set([
+  'list_mcp_resources',
+  'list_mcp_resource_templates',
+  'read_mcp_resource',
+])
+
+const REMOTE_TOOL_PREFIX = 'remote_'
+const AYLA_MCP_TOOL_PREFIX = 'mcp__ayla__'
+const MCP_TOOL_PREFIX = 'mcp__'
 
 /**
- * Category of one tool id.
+ * Plugin category of one tool id.
  * @param id - tool id.
- * @returns its functional category, or `other`.
+ * @returns its plugin category, or `other`.
  */
 export function categoryOfTool(id: string): string {
-  return TOOL_CATEGORY[id] ?? (id.startsWith('mcp__') ? 'plugins' : 'other')
+  if (id.startsWith(AYLA_MCP_TOOL_PREFIX)) return 'trickster-contraption'
+  if (MCP_TOOL_IDS.has(id) || id.startsWith(MCP_TOOL_PREFIX)) return 'mcp'
+  if (id.startsWith(REMOTE_TOOL_PREFIX)) return 'ds-harness-remote'
+  if (DSH_BASE_TOOL_IDS.has(id)) return 'dsh'
+  if (BILLION_CONTEXT_TOOL_IDS.has(id)) return 'billion-context'
+  if (DAYBREAK_SENTINEL_TOOL_IDS.has(id)) return 'daybreak-sentinel'
+  if (FLAWLESS_EGO_TOOL_IDS.has(id)) return 'flawless-ego'
+  if (HOARDING_CALICO_TOOL_IDS.has(id)) return 'hoarding-calico'
+  if (RELENTLESS_SWORD_TOOL_IDS.has(id)) return 'relentless-sword'
+  return 'other'
 }
 
 /**
- * Group dynamic tools by function, preserving the configured order.
+ * Group dynamic tools by owning plugin, preserving the configured order.
  * @param tools - dynamic tools of the current scope, already shadow-filtered.
  * @returns non-empty categories with their members.
  */

@@ -16,7 +16,7 @@ import type {
 } from '../types.ts'
 import { effectivePresetId, scopeKeyOf, toolKey } from './panel-state.ts'
 import { splitToolFace } from '../tool-face.ts'
-import { DSH_CORE_GLOBAL_TOOL_IDS, toolCategories, type ToolCategory } from './categories.ts'
+import { toolCategories, type ToolCategory } from './categories.ts'
 import { stepText, toolLabel, type ControlPanelTranslate } from './labels.ts'
 import css from './ControlPanelPage.module.css'
 
@@ -143,7 +143,7 @@ function PresetPromptCard({ t, prompt }: { readonly t: T; readonly prompt: Prese
   )
 }
 
-/** One collapsible functional category of switchable global tools. */
+/** One collapsible plugin category of switchable global tools. */
 function ToolCategoryCard({
   t, category, draft, translate, disabled, scopeKey, onToggleTool, onToggleTools,
 }: {
@@ -347,28 +347,14 @@ export function ControlPanelView({
   const [createOpen, setCreateOpen] = useState(false)
   const [stateTab, setActiveTab] = useState<PanelTab>('tools')
   const activeTab = forcedTab ?? stateTab
-  const [nativeOpen, setNativeOpen] = useState(true)
-  const [pluginOpen, setPluginOpen] = useState(true)
   const key = selected === undefined ? undefined : scopeKeyOf(selected)
   const presetId = effectivePresetId(snapshot)
   const presetName = snapshot.sessions[0]?.presetName
   const { staticTools, dynamicTools } = splitToolFace(snapshot.tools, presetId)
-  // DSH native = the base bundle's host-global tools. Optional/experimental
-  // packages (plugin market, Cordis inspection, external MCP) stay outside this
-  // parent, exactly as the original panel split the two groups.
-  const nativeTools = dynamicTools.filter(tool => DSH_CORE_GLOBAL_TOOL_IDS.has(tool.id))
-  const pluginTools = dynamicTools.filter(tool => !DSH_CORE_GLOBAL_TOOL_IDS.has(tool.id))
-  const nativeCategories = toolCategories(nativeTools)
-  const pluginCategories = toolCategories(pluginTools)
+  const categories = toolCategories(dynamicTools)
   const enabledCount = key === undefined
     ? 0
     : dynamicTools.filter(tool => draft[tool.id] ?? tool.enabledBy?.[key] ?? true).length
-  const nativeEnabledCount = key === undefined
-    ? 0
-    : nativeTools.filter(tool => draft[tool.id] ?? tool.enabledBy?.[key] ?? true).length
-  const pluginEnabledCount = key === undefined
-    ? 0
-    : pluginTools.filter(tool => draft[tool.id] ?? tool.enabledBy?.[key] ?? true).length
   if (snapshot.sessions[0]?.orchestrated === false) {
     return null
   }
@@ -430,91 +416,22 @@ export function ControlPanelView({
                   }}
                 />
 
-                {nativeCategories.length === 0 && pluginCategories.length === 0
+                {categories.length === 0
                   ? <p className={css.hint}>{t('emptyGroups')}</p>
                   : null}
-                {nativeCategories.length === 0 ? null : (
-                  <section className={css.parentGroup} data-parent-id="dsh-native">
-                    <header className={css.parentHeaderRow}>
-                      <button
-                        type="button"
-                        className={css.parentHeader}
-                        aria-expanded={nativeOpen}
-                        onClick={() => { setNativeOpen(value => !value) }}
-                      >
-                        <span className={css.categoryChevron} aria-hidden>{nativeOpen ? '▾' : '▸'}</span>
-                        <span className={css.categoryTitle}>{t('nativeToolsGroup')}</span>
-                        <span className={css.badgeMuted}>{t('toolCount', {
-                          enabled: String(nativeEnabledCount), total: String(nativeTools.length),
-                        })}</span>
-                      </button>
-                      <label className={css.categoryCheck}>
-                        <input
-                          type="checkbox"
-                          className={css.checkbox}
-                          checked={nativeEnabledCount === nativeTools.length && nativeTools.length > 0}
-                          disabled={busy || saving}
-                          aria-label={t('selectCategoryTools', { category: t('nativeToolsGroup') })}
-                          onChange={(event) => { onToggleTools(nativeTools, event.currentTarget.checked) }}
-                        />
-                      </label>
-                    </header>
-                    {nativeOpen ? nativeCategories.map(category => (
-                      <ToolCategoryCard
-                        key={category.id}
-                        t={t}
-                        category={category}
-                        draft={draft}
-                        translate={translateNames}
-                        disabled={busy || saving}
-                        scopeKey={key}
-                        onToggleTool={onToggleTool}
-                        onToggleTools={onToggleTools}
-                      />
-                    )) : null}
-                  </section>
-                )}
-                {pluginCategories.length === 0 ? null : (
-                  <section className={css.parentGroup} data-parent-id="plugin-tools">
-                    <header className={css.parentHeaderRow}>
-                      <button
-                        type="button"
-                        className={css.parentHeader}
-                        aria-expanded={pluginOpen}
-                        onClick={() => { setPluginOpen(value => !value) }}
-                      >
-                        <span className={css.categoryChevron} aria-hidden>{pluginOpen ? '▾' : '▸'}</span>
-                        <span className={css.categoryTitle}>{t('pluginToolsGroup')}</span>
-                        <span className={css.badgeMuted}>{t('toolCount', {
-                          enabled: String(pluginEnabledCount), total: String(pluginTools.length),
-                        })}</span>
-                      </button>
-                      <label className={css.categoryCheck}>
-                        <input
-                          type="checkbox"
-                          className={css.checkbox}
-                          checked={pluginEnabledCount === pluginTools.length && pluginTools.length > 0}
-                          disabled={busy || saving}
-                          aria-label={t('selectCategoryTools', { category: t('pluginToolsGroup') })}
-                          onChange={(event) => { onToggleTools(pluginTools, event.currentTarget.checked) }}
-                        />
-                      </label>
-                    </header>
-                    {pluginOpen ? pluginCategories.map(category => (
-                      <ToolCategoryCard
-                        key={category.id}
-                        t={t}
-                        category={category}
-                        draft={draft}
-                        translate={translateNames}
-                        disabled={busy || saving}
-                        scopeKey={key}
-                        onToggleTool={onToggleTool}
-                        onToggleTools={onToggleTools}
-                      />
-                    )) : null}
-                  </section>
-                )}
+                {categories.map(category => (
+                  <ToolCategoryCard
+                    key={category.id}
+                    t={t}
+                    category={category}
+                    draft={draft}
+                    translate={translateNames}
+                    disabled={busy || saving}
+                    scopeKey={key}
+                    onToggleTool={onToggleTool}
+                    onToggleTools={onToggleTools}
+                  />
+                ))}
 
                 <StaticToolsCard
                   t={t}
