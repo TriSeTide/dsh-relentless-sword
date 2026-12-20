@@ -56,7 +56,7 @@ Mounted per session as standard DSH tool packages: `tool-fs` (read / write / edi
 
 | Dependency | Version |
 |---|---|
-| DSH | `^0.3.0-rc.3` |
+| DSH | `^0.3.0-rc.4` |
 | Node.js | `^24.22.3 || >=26.13.1` |
 | Host services | `agents` and `tools` (Cordis) |
 
